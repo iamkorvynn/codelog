@@ -1,0 +1,77 @@
+import 'package:codelog/app.dart';
+import 'package:codelog/models/models.dart';
+import 'package:codelog/screens/screens.dart';
+import 'package:codelog/services/services.dart';
+import 'package:codelog/theme/codelog_theme.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  sqfliteFfiInit();
+
+  Future<CodeLogController> createPopulatedController() async {
+    final db = DatabaseHelper(
+      databaseFactory: databaseFactoryFfi,
+      databasePath: inMemoryDatabasePath,
+    );
+    final controller = CodeLogController(
+      problemRepository: ProblemRepository(db),
+      topicRepository: TopicRepository(db),
+      settingsRepository: SettingsRepository(db),
+      reminderService: ReminderService(FakeNotificationGateway()),
+      nowProvider: () => DateTime(2026, 12, 2, 12, 0),
+    );
+    await controller.initialize();
+    await controller.addProblem(
+      Problem(
+        title: 'Trapping Rain Water',
+        platform: 'LeetCode',
+        topic: 'Two Pointers',
+        difficulty: Difficulty.hard,
+        language: 'C++',
+        timeMinutes: 45,
+        solvedAt: DateTime(2026, 12, 2, 10, 0),
+        notes: 'Two-pointer prefix/suffix max',
+      ),
+    );
+    addTearDown(db.close);
+    return controller;
+  }
+
+  group('Compact viewport layout checks', () {
+    testWidgets('DashboardScreen renders cleanly at 320x640', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final controller = await createPopulatedController();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: DashboardScreen(controller: controller)),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Trapping Rain Water'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('ProblemsScreen renders cleanly at 320x640', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final controller = await createPopulatedController();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: ProblemsScreen(controller: controller)),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Trapping Rain Water'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
