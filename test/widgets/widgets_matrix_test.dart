@@ -41,4 +41,61 @@ void main() {
       });
     }
   });
+
+  group('TopicCard & BreakdownBarRow matrix', () {
+    for (final topic in BuiltInTopics.all.take(6)) {
+      testWidgets('TopicCard renders built-in topic $topic without overflow', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CodeLogTheme.dark(),
+            home: Scaffold(
+              body: SizedBox(
+                width: 320,
+                child: TopicCard(
+                  summary: TopicSummary(
+                    name: topic,
+                    isCustom: false,
+                    totalSolved: 3,
+                    easyCount: 1,
+                    mediumCount: 1,
+                    hardCount: 1,
+                    totalMinutes: 65,
+                    shareOfTotal: 0.3,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.text(topic), findsOneWidget);
+        expect(find.text('1h 5m'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final ratio in <(int, int, String)>[
+      (0, 5, '0 (0%)'),
+      (1, 5, '1 (20%)'),
+      (3, 5, '3 (60%)'),
+      (5, 5, '5 (100%)'),
+    ]) {
+      testWidgets('BreakdownBarRow renders ${ratio.$3}', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CodeLogTheme.dark(),
+            home: Scaffold(
+              body: BreakdownBarRow(
+                label: 'Metric',
+                count: ratio.$1,
+                total: ratio.$2,
+              ),
+            ),
+          ),
+        );
+        expect(find.text(ratio.$3), findsOneWidget);
+      });
+    }
+  });
 }
