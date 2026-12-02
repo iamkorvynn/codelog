@@ -28,4 +28,33 @@ abstract final class CodeLogValidators {
     }
     return null;
   }
+
+  /// Validates optional time taken in minutes.
+  /// Empty input is allowed and maps to 0 (no time recorded).
+  /// Non-empty input must be a positive whole number of minutes.
+  static String? optionalPositiveMinutes(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null) {
+      return 'Enter a whole number of minutes';
+    }
+    if (parsed <= 0) {
+      return 'Time taken must be greater than 0 minutes';
+    }
+    if (parsed > 1440) {
+      return 'Time taken must be 1440 minutes or fewer';
+    }
+    return null;
+  }
+
+  static int parseOptionalMinutes(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) return 0;
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null || parsed <= 0) return 0;
+    return parsed;
+  }
 }
