@@ -39,4 +39,40 @@ abstract final class ProblemQuery {
       return true;
     }).toList();
   }
+
+  static List<Problem> sort(
+    Iterable<Problem> problems,
+    ProblemSortBy sortBy,
+  ) {
+    final result = problems.toList();
+    result.sort((a, b) {
+      final primary = switch (sortBy) {
+        ProblemSortBy.dateNewest => b.solvedAt.compareTo(a.solvedAt),
+        ProblemSortBy.dateOldest => a.solvedAt.compareTo(b.solvedAt),
+        ProblemSortBy.difficultyDesc =>
+          b.difficulty.rank.compareTo(a.difficulty.rank),
+        ProblemSortBy.difficultyAsc =>
+          a.difficulty.rank.compareTo(b.difficulty.rank),
+        ProblemSortBy.timeDesc => b.timeMinutes.compareTo(a.timeMinutes),
+        ProblemSortBy.timeAsc => _compareTimeAsc(a.timeMinutes, b.timeMinutes),
+      };
+      if (primary != 0) return primary;
+      return b.solvedAt.compareTo(a.solvedAt);
+    });
+    return result;
+  }
+
+  static List<Problem> apply(
+    Iterable<Problem> problems,
+    ProblemFilter criteria,
+  ) {
+    return sort(filter(problems, criteria), criteria.sortBy);
+  }
+
+  static int _compareTimeAsc(int a, int b) {
+    if (a == 0 && b == 0) return 0;
+    if (a == 0) return 1;
+    if (b == 0) return -1;
+    return a.compareTo(b);
+  }
 }
