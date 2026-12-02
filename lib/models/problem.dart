@@ -26,6 +26,38 @@ class Problem {
 
   bool get hasTimeRecorded => timeMinutes > 0;
 
+  Map<String, Object?> toMap() {
+    return <String, Object?>{
+      if (id != null) 'id': id,
+      'title': title.trim(),
+      'platform': platform.trim(),
+      'topic': topic.trim(),
+      'difficulty': difficulty.dbValue,
+      'language': language.trim(),
+      'time_minutes': timeMinutes,
+      'solved_at': solvedAt.toUtc().millisecondsSinceEpoch,
+      'notes': notes.trim(),
+    };
+  }
+
+  factory Problem.fromMap(Map<String, Object?> map) {
+    final millis = map['solved_at'] as int;
+    return Problem(
+      id: map['id'] as int?,
+      title: map['title'] as String,
+      platform: map['platform'] as String,
+      topic: map['topic'] as String,
+      difficulty: Difficulty.fromString(map['difficulty'] as String),
+      language: map['language'] as String,
+      timeMinutes: (map['time_minutes'] as int?) ?? 0,
+      solvedAt: DateTime.fromMillisecondsSinceEpoch(
+        millis,
+        isUtc: true,
+      ).toLocal(),
+      notes: (map['notes'] as String?) ?? '',
+    );
+  }
+
   Problem copyWith({
     int? id,
     bool clearId = false,
