@@ -1,4 +1,6 @@
 import '../models/problem.dart';
+import '../models/problem_filter.dart';
+import '../utils/problem_query.dart';
 import 'database_helper.dart';
 import 'database_schema.dart';
 
@@ -58,5 +60,15 @@ class ProblemRepository {
       orderBy: 'solved_at DESC, id DESC',
     );
     return rows.map(Problem.fromMap).toList();
+  }
+
+  Future<List<Problem>> query(ProblemFilter filter) async {
+    final all = await getAll();
+    return ProblemQuery.apply(all, filter);
+  }
+
+  Future<void> deleteAll() async {
+    final db = await _dbHelper.database;
+    await db.delete(DatabaseSchema.problemsTable);
   }
 }
