@@ -19,4 +19,12 @@ abstract final class BuiltInPlatforms {
     final normalized = platform.trim().toLowerCase();
     return presets.any((p) => p.toLowerCase() == normalized);
   }
+
+  static String canonicalize(String platform) {
+    final normalized = platform.trim().toLowerCase();
+    for (final preset in presets) {
+      if (preset.toLowerCase() == normalized) return preset;
+    }
+    return platform.trim();
+  }
 }
