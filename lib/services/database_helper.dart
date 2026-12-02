@@ -6,8 +6,8 @@ import 'database_schema.dart';
 /// Manages opening, initializing, and closing the local CodeLog SQLite database.
 class DatabaseHelper {
   DatabaseHelper({
-    DatabaseFactory? this._databaseFactory,
-    String? this._databasePath,
+    this._databaseFactory,
+    this._databasePath,
   });
 
   final DatabaseFactory? _databaseFactory;
