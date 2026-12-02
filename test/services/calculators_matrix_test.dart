@@ -42,4 +42,25 @@ void main() {
       });
     }
   });
+
+  group('StatsCalculator window boundary matrix', () {
+    for (final daysAgo in <int>[0, 1, 6, 7, 15, 29, 30, 45]) {
+      test('places problem from $daysAgo days ago into correct 7d/30d buckets', () {
+        final solved = DateTime(anchor.year, anchor.month, anchor.day - daysAgo, 10);
+        final stats = StatsCalculator.calculate(
+          <Problem>[_prob(solvedAt: solved)],
+          now: anchor,
+        );
+        final in7d = stats.last7Days.fold<int>(0, (s, d) => s + d.count);
+        final in30d = stats.last30Days.fold<int>(0, (s, d) => s + d.count);
+
+        expect(in7d, daysAgo <= 6 ? 1 : 0);
+        expect(in30d, daysAgo <= 29 ? 1 : 0);
+        expect(
+          stats.averageProblemsPerDay30d,
+          closeTo(daysAgo <= 29 ? 1 / 30.0 : 0.0, 0.0001),
+        );
+      });
+    }
+  });
 }
