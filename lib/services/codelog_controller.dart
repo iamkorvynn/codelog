@@ -24,16 +24,12 @@ import 'topic_repository.dart';
 /// Reactive application controller managing SQLite data and derived metrics.
 class CodeLogController extends ChangeNotifier {
   CodeLogController({
-    required ProblemRepository problemRepository,
-    required TopicRepository topicRepository,
-    required SettingsRepository settingsRepository,
-    required ReminderService reminderService,
+    required this._problemRepository,
+    required this._topicRepository,
+    required this._settingsRepository,
+    required this._reminderService,
     DateTime Function()? nowProvider,
-  })  : _problemRepository = problemRepository,
-        _topicRepository = topicRepository,
-        _settingsRepository = settingsRepository,
-        _reminderService = reminderService,
-        _nowProvider = nowProvider ?? DateTime.now;
+  }) : _nowProvider = nowProvider ?? DateTime.now;
 
   final ProblemRepository _problemRepository;
   final TopicRepository _topicRepository;
