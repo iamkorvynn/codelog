@@ -24,4 +24,23 @@ void main() {
       }
     }
   });
+
+  group('AppSettings reminder time formatting matrix', () {
+    final timeCases = <(int, int, String)>[
+      (0, 0, '00:00'),
+      (0, 5, '00:05'),
+      (6, 30, '06:30'),
+      (9, 9, '09:09'),
+      (12, 0, '12:00'),
+      (15, 45, '15:45'),
+      (19, 1, '19:01'),
+      (23, 59, '23:59'),
+    ];
+    for (final (hour, minute, expected) in timeCases) {
+      test('formats ($hour, $minute) as $expected', () {
+        final s = AppSettings(reminderHour: hour, reminderMinute: minute);
+        expect(s.formattedReminderTime, expected);
+      });
+    }
+  });
 }
