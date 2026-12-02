@@ -103,4 +103,55 @@ void main() {
       expect(CodeLogValidators.dailyGoal('51'), isNotNull);
     });
   });
+
+  group('ProblemQuery edge cases', () {
+    final items = <Problem>[
+      Problem(
+        id: 1,
+        title: 'Alpha',
+        platform: 'LeetCode',
+        topic: 'Arrays',
+        difficulty: Difficulty.easy,
+        language: 'Python',
+        timeMinutes: 0,
+        solvedAt: DateTime(2026, 12, 1, 9, 0),
+      ),
+      Problem(
+        id: 2,
+        title: 'Beta',
+        platform: 'LeetCode',
+        topic: 'Arrays',
+        difficulty: Difficulty.easy,
+        language: 'Python',
+        timeMinutes: 0,
+        solvedAt: DateTime(2026, 12, 2, 9, 0),
+      ),
+      Problem(
+        id: 3,
+        title: 'Gamma',
+        platform: 'Codeforces',
+        topic: 'Graphs',
+        difficulty: Difficulty.hard,
+        language: 'C++',
+        timeMinutes: 20,
+        solvedAt: DateTime(2026, 12, 2, 12, 0),
+      ),
+    ];
+
+    test('tie-breaks equal difficulty and equal 0m time by newest date first', () {
+      final byDiffAsc = ProblemQuery.sort(items, ProblemSortBy.difficultyAsc);
+      expect(byDiffAsc.map((p) => p.id), <int?>[2, 1, 3]);
+
+      final byTimeAsc = ProblemQuery.sort(items, ProblemSortBy.timeAsc);
+      expect(byTimeAsc.map((p) => p.id), <int?>[3, 2, 1]);
+    });
+
+    test('search ignores leading and trailing whitespace', () {
+      final found = ProblemQuery.filter(
+        items,
+        const ProblemFilter(searchQuery: '  beta  '),
+      );
+      expect(found.map((p) => p.id), <int?>[2]);
+    });
+  });
 }
