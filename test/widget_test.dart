@@ -1,30 +1,61 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:codelog/app.dart';
+import 'package:codelog/services/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'package:codelog/main.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  sqfliteFfiInit();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  Future<CodeLogController> createController() async {
+    final db = DatabaseHelper(
+      databaseFactory: databaseFactoryFfi,
+      databasePath: inMemoryDatabasePath,
+    );
+    final controller = CodeLogController(
+      problemRepository: ProblemRepository(db),
+      topicRepository: TopicRepository(db),
+      settingsRepository: SettingsRepository(db),
+      reminderService: ReminderService(FakeNotificationGateway()),
+      nowProvider: () => DateTime(2026, 12, 2, 12, 0),
+    );
+    await controller.initialize();
+    addTearDown(db.close);
+    return controller;
+  }
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('CodeLogApp launches empty and navigates across all 5 tabs', (
+    tester,
+  ) async {
+    final controller = await createController();
+
+    await tester.pumpWidget(CodeLogApp(controller: controller));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Dashboard starts empty
+    expect(find.text('CodeLog'), findsOneWidget);
+    expect(find.text('0 / 2'), findsOneWidget);
+    expect(find.text('Ready when you are'), findsOneWidget);
+
+    // Switch to Problems
+    await tester.tap(find.text('Problems'));
+    await tester.pump();
+    expect(find.text('No problems logged yet'), findsOneWidget);
+
+    // Switch to Topics
+    await tester.tap(find.text('Topics'));
+    await tester.pump();
+    expect(find.text('All Topics (15)'), findsOneWidget);
+
+    // Switch to Stats
+    await tester.tap(find.text('Stats'));
+    await tester.pump();
+    expect(find.text('No stats yet'), findsOneWidget);
+
+    // Switch to Settings
+    await tester.tap(find.text('Settings'));
+    await tester.pump();
+    expect(find.text('Daily Practice Goal'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 }
