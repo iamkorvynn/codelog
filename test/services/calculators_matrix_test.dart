@@ -63,4 +63,25 @@ void main() {
       });
     }
   });
+
+  group('TopicAnalyzer difficulty and share matrix', () {
+    for (final difficulty in Difficulty.values) {
+      test('aggregates ${difficulty.label} count and share for custom topic', () {
+        final summaries = TopicAnalyzer.summarize(
+          <Problem>[
+            _prob(topic: 'Trie', difficulty: difficulty, solvedAt: anchor),
+            _prob(topic: 'Arrays', difficulty: Difficulty.easy, solvedAt: anchor),
+          ],
+          customTopics: const <String>['Trie'],
+        );
+        final trie = summaries.firstWhere((s) => s.name == 'Trie');
+        expect(trie.totalSolved, 1);
+        expect(trie.shareOfTotal, closeTo(0.5, 0.001));
+        expect(
+          trie.easyCount + trie.mediumCount + trie.hardCount,
+          1,
+        );
+      });
+    }
+  });
 }
