@@ -297,4 +297,110 @@ void main() {
       expect(find.text('Topic already exists.'), findsOneWidget);
     });
   });
+
+  group('Stats, Settings, and Detail edge cases', () {
+    testWidgets('StatsScreen shows No timed entries when all problems are 0m', (
+      tester,
+    ) async {
+      final harness = await createHarness();
+      await harness.controller.addProblem(
+        Problem(
+          title: 'Untimed',
+          platform: 'LeetCode',
+          topic: 'Arrays',
+          difficulty: Difficulty.easy,
+          language: 'Dart',
+          timeMinutes: 0,
+          solvedAt: DateTime(2026, 12, 2),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: StatsScreen(controller: harness.controller)),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('No timed entries'), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
+    });
+
+    testWidgets('SettingsScreen enforces min/max goal bounds and denied permission', (
+      tester,
+    ) async {
+      final harness = await createHarness();
+      harness.gateway.permissionGranted = false;
+      await harness.controller.updateDailyGoal(1);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: SettingsScreen(controller: harness.controller)),
+        ),
+      );
+      await tester.pump();
+
+      final decBtn = tester.widget<IconButton>(
+        find.byKey(const ValueKey<String>('decrease_goal_button')),
+      );
+      expect(decBtn.onPressed, isNull);
+
+      await tester.tap(find.byKey(const ValueKey<String>('reminder_toggle')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(harness.controller.settings.reminderEnabled, isFalse);
+      expect(
+        find.text(
+          'Notification permission denied. Enable notifications in system settings.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ProblemDetailScreen handles missing id and empty notes cleanly', (
+      tester,
+    ) async {
+      final harness = await createHarness();
+      final inserted = await harness.controller.addProblem(
+        Problem(
+          title: 'Empty Notes',
+          platform: 'LeetCode',
+          topic: 'Math',
+          difficulty: Difficulty.easy,
+          language: 'Python',
+          timeMinutes: 10,
+          solvedAt: DateTime(2026, 12, 2),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: ProblemDetailScreen(
+            controller: harness.controller,
+            problemId: inserted.id!,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('No notes recorded for this problem.'), findsOneWidget);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: ProblemDetailScreen(
+            controller: harness.controller,
+            problemId: 99999,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Problem no longer exists.'), findsOneWidget);
+    });
+  });
 }
