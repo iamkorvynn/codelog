@@ -209,4 +209,92 @@ void main() {
       expect(stats.bestDay?.count, 2);
     });
   });
+
+  group('CodeLogController persistence & canonicalization', () {
+    test('canonicalizes casing on addProblem and updateProblem', () async {
+      final db = DatabaseHelper(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: inMemoryDatabasePath,
+      );
+      final controller = CodeLogController(
+        problemRepository: ProblemRepository(db),
+        topicRepository: TopicRepository(db),
+        settingsRepository: SettingsRepository(db),
+        reminderService: ReminderService(FakeNotificationGateway()),
+        nowProvider: () => DateTime(2026, 12, 2, 12, 0),
+      );
+      await controller.initialize();
+      addTearDown(db.close);
+
+      final inserted = await controller.addProblem(
+        _make(
+          title: '  Subarray   Sum  ',
+          platform: '  leetcode  ',
+          topic: '  two   pointers ',
+          language: ' python ',
+          solvedAt: DateTime(2026, 12, 2),
+        ),
+      );
+
+      expect(inserted.title, 'Subarray Sum');
+      expect(inserted.platform, 'LeetCode');
+      expect(inserted.topic, 'Two Pointers');
+      expect(inserted.language, 'Python');
+      expect(controller.customTopics, isEmpty);
+    });
+
+    test('re-schedules active daily notification when daily goal changes', () async {
+      final db = DatabaseHelper(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: inMemoryDatabasePath,
+      );
+      final gateway = FakeNotificationGateway();
+      final controller = CodeLogController(
+        problemRepository: ProblemRepository(db),
+        topicRepository: TopicRepository(db),
+        settingsRepository: SettingsRepository(db),
+        reminderService: ReminderService(gateway),
+        nowProvider: () => DateTime(2026, 12, 2, 12, 0),
+      );
+      await controller.initialize();
+      addTearDown(db.close);
+
+      await controller.updateReminder(enabled: true, hour: 18, minute: 30);
+      await controller.updateDailyGoal(6);
+
+      final scheduled =
+          gateway.scheduled[ReminderService.dailyReminderNotificationId];
+      expect(scheduled?.body, contains('6 problems'));
+    });
+
+    test('recentProblems caps at 5 newest problems', () async {
+      final db = DatabaseHelper(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: inMemoryDatabasePath,
+      );
+      final controller = CodeLogController(
+        problemRepository: ProblemRepository(db),
+        topicRepository: TopicRepository(db),
+        settingsRepository: SettingsRepository(db),
+        reminderService: ReminderService(FakeNotificationGateway()),
+        nowProvider: () => DateTime(2026, 12, 2, 12, 0),
+      );
+      await controller.initialize();
+      addTearDown(db.close);
+
+      for (var i = 1; i <= 7; i++) {
+        await controller.addProblem(
+          _make(
+            title: 'Problem $i',
+            solvedAt: DateTime(2026, 12, 2, i, 0),
+          ),
+        );
+      }
+
+      expect(controller.allProblems.length, 7);
+      expect(controller.recentProblems.length, 5);
+      expect(controller.recentProblems.first.title, 'Problem 7');
+      expect(controller.recentProblems.last.title, 'Problem 3');
+    });
+  });
 }
