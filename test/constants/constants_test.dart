@@ -21,6 +21,8 @@ void main() {
       expect(BuiltInPlatforms.isBuiltIn('leetcode'), isTrue);
       expect(BuiltInPlatforms.isBuiltIn(' Codeforces '), isTrue);
       expect(BuiltInPlatforms.isBuiltIn('AtCoder'), isFalse);
+      expect(BuiltInPlatforms.canonicalize(' leetcode '), 'LeetCode');
+      expect(BuiltInPlatforms.canonicalize(' AtCoder '), 'AtCoder');
     });
   });
 
@@ -50,6 +52,8 @@ void main() {
     test('isBuiltIn checks built-in topics cleanly', () {
       expect(BuiltInTopics.isBuiltIn('dynamic programming'), isTrue);
       expect(BuiltInTopics.isBuiltIn('Segment Tree'), isFalse);
+      expect(BuiltInTopics.canonicalize(' two pointers '), 'Two Pointers');
+      expect(BuiltInTopics.canonicalize(' Trie '), 'Trie');
     });
   });
 
@@ -59,6 +63,9 @@ void main() {
       expect(CommonLanguages.presets, contains('Python'));
       expect(CommonLanguages.presets, contains('C++'));
       expect(CommonLanguages.allWithCustom.last, 'Custom');
+      expect(CommonLanguages.canonicalize(' python '), 'Python');
+      expect(CommonLanguages.canonicalize('c++'), 'C++');
+      expect(CommonLanguages.canonicalize('Zig'), 'Zig');
     });
   });
 }
