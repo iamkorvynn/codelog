@@ -43,4 +43,17 @@ void main() {
       });
     }
   });
+
+  group('DailyGoalProgress matrix', () {
+    for (var goal = 1; goal <= 4; goal++) {
+      for (var solved = 0; solved <= 3; solved++) {
+        test('computes goal=$goal solved=$solved state accurately', () {
+          final p = DailyGoalProgress(solvedToday: solved, goal: goal);
+          expect(p.isGoalReached, solved >= goal);
+          expect(p.remaining, solved >= goal ? 0 : goal - solved);
+          expect(p.fraction >= 0.0 && p.fraction <= 1.0, isTrue);
+        });
+      }
+    }
+  });
 }
