@@ -82,4 +82,89 @@ void main() {
       expect(stats.byPlatform['LeetCode'], 2);
     });
   });
+
+  group('StatsCalculator time, series, language, and best day', () {
+    test('excludes 0-minute problems from average time calculation', () {
+      final problems = <Problem>[
+        _statProblem(title: 'Timed 1', timeMinutes: 20, solvedAt: today),
+        _statProblem(title: 'Timed 2', timeMinutes: 40, solvedAt: today),
+        _statProblem(title: 'Untimed', timeMinutes: 0, solvedAt: today),
+      ];
+
+      final stats = StatsCalculator.calculate(problems, now: today);
+      expect(stats.totalMinutes, 60);
+      expect(stats.timedProblemCount, 2);
+      expect(stats.averageMinutesPerProblem, closeTo(30.0, 0.001));
+    });
+
+    test('returns null averageMinutesPerProblem when all problems are untimed', () {
+      final problems = <Problem>[
+        _statProblem(title: 'Untimed', timeMinutes: 0, solvedAt: today),
+      ];
+
+      final stats = StatsCalculator.calculate(problems, now: today);
+      expect(stats.totalMinutes, 0);
+      expect(stats.timedProblemCount, 0);
+      expect(stats.averageMinutesPerProblem, isNull);
+    });
+
+    test('computes 7d/30d daily counts and 30d average excluding older problems', () {
+      final problems = <Problem>[
+        _statProblem(title: 'Today 1', solvedAt: DateTime(2026, 12, 2, 10, 0)),
+        _statProblem(title: 'Today 2', solvedAt: DateTime(2026, 12, 2, 18, 0)),
+        _statProblem(title: '5 days ago', solvedAt: DateTime(2026, 11, 27, 12, 0)),
+        _statProblem(title: '20 days ago', solvedAt: DateTime(2026, 11, 12, 12, 0)),
+        // 40 days ago (outside 30-day window)
+        _statProblem(title: 'Old', solvedAt: DateTime(2026, 10, 23, 12, 0)),
+      ];
+
+      final stats = StatsCalculator.calculate(problems, now: today);
+      expect(stats.totalSolved, 5);
+      expect(stats.last7Days.last.count, 2);
+      expect(
+        stats.last7Days.fold<int>(0, (sum, d) => sum + d.count),
+        3,
+      );
+      expect(
+        stats.last30Days.fold<int>(0, (sum, d) => sum + d.count),
+        4,
+      );
+      expect(stats.averageProblemsPerDay30d, closeTo(4 / 30.0, 0.0001));
+    });
+
+    test('identifies most-used language and best day', () {
+      final problems = <Problem>[
+        _statProblem(
+          title: 'A',
+          language: 'Python',
+          solvedAt: DateTime(2026, 12, 1, 9, 0),
+        ),
+        _statProblem(
+          title: 'B',
+          language: 'C++',
+          solvedAt: DateTime(2026, 12, 1, 11, 0),
+        ),
+        _statProblem(
+          title: 'C',
+          language: 'C++',
+          solvedAt: DateTime(2026, 12, 1, 15, 0),
+        ),
+        _statProblem(
+          title: 'D',
+          language: 'Python',
+          solvedAt: DateTime(2026, 12, 2, 10, 0),
+        ),
+        _statProblem(
+          title: 'E',
+          language: 'C++',
+          solvedAt: DateTime(2026, 12, 2, 11, 0),
+        ),
+      ];
+
+      final stats = StatsCalculator.calculate(problems, now: today);
+      expect(stats.mostUsedLanguage, 'C++');
+      expect(stats.bestDay?.day, DateTime(2026, 12, 1));
+      expect(stats.bestDay?.count, 3);
+    });
+  });
 }
