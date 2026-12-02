@@ -57,4 +57,19 @@ abstract final class CodeLogValidators {
     if (parsed == null || parsed <= 0) return 0;
     return parsed;
   }
+
+  static String? dailyGoal(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return 'Daily goal is required';
+    }
+    final parsed = int.tryParse(trimmed);
+    if (parsed == null) {
+      return 'Enter a whole number';
+    }
+    if (parsed < 1 || parsed > 50) {
+      return 'Daily goal must be between 1 and 50';
+    }
+    return null;
+  }
 }
