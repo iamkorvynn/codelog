@@ -98,4 +98,28 @@ void main() {
       });
     }
   });
+
+  group('DailyGoalCard & StreakSummaryCard narrow viewport matrix', () {
+    for (var solved = 0; solved <= 3; solved++) {
+      testWidgets('DailyGoalCard renders $solved/2 cleanly at 320px width', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CodeLogTheme.dark(),
+            home: Scaffold(
+              body: SizedBox(
+                width: 320,
+                child: DailyGoalCard(
+                  progress: DailyGoalProgress(solvedToday: solved, goal: 2),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.text('$solved / 2'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }
