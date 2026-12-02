@@ -122,4 +122,42 @@ void main() {
       });
     }
   });
+
+  group('StatKpiCard & StreakSummaryCard streak states', () {
+    for (final streak in <int>[0, 1, 7, 30]) {
+      testWidgets('StreakSummaryCard renders $streak-day streak cleanly', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CodeLogTheme.dark(),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: StreakSummaryCard(
+                  streak: StreakSummary(
+                    currentStreak: streak,
+                    longestStreak: streak + 2,
+                    practisedToday: streak > 0,
+                    recentDays: List<DayPractice>.generate(
+                      7,
+                      (i) => DayPractice(
+                        day: DateTime(2026, 11, 26 + i),
+                        problemCount: streak > 0 && i == 6 ? 1 : 0,
+                        isToday: i == 6,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(
+          find.text(streak == 1 ? '1 day' : '$streak days'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
 }
