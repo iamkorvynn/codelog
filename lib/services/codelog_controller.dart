@@ -134,4 +134,65 @@ class CodeLogController extends ChangeNotifier {
       goal: _settings.dailyGoal,
     );
   }
+
+  Problem? getProblemById(int id) {
+    for (final p in _allProblems) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  Future<Problem> addProblem(Problem problem) async {
+    final cleanedTopic = TextNormalizer.collapseWhitespace(problem.topic);
+    if (!BuiltInTopics.isBuiltIn(cleanedTopic)) {
+      await _topicRepository.addCustomTopic(
+        cleanedTopic,
+        createdAt: _nowProvider(),
+      );
+    }
+    final inserted = await _problemRepository.insert(
+      problem.copyWith(topic: cleanedTopic),
+    );
+    await _reloadFromStorage();
+    notifyListeners();
+    return inserted;
+  }
+
+  Future<void> updateProblem(Problem problem) async {
+    final cleanedTopic = TextNormalizer.collapseWhitespace(problem.topic);
+    if (!BuiltInTopics.isBuiltIn(cleanedTopic)) {
+      await _topicRepository.addCustomTopic(
+        cleanedTopic,
+        createdAt: _nowProvider(),
+      );
+    }
+    await _problemRepository.update(problem.copyWith(topic: cleanedTopic));
+    await _reloadFromStorage();
+    notifyListeners();
+  }
+
+  Future<void> deleteProblem(int id) async {
+    await _problemRepository.delete(id);
+    await _reloadFromStorage();
+    notifyListeners();
+  }
+
+  void updateFilter(ProblemFilter nextFilter) {
+    if (_filter == nextFilter) return;
+    _filter = nextFilter;
+    _filteredProblems = ProblemQuery.apply(_allProblems, _filter);
+    notifyListeners();
+  }
+
+  void setSearchQuery(String query) {
+    updateFilter(_filter.copyWith(searchQuery: query));
+  }
+
+  void setSortBy(ProblemSortBy sortBy) {
+    updateFilter(_filter.copyWith(sortBy: sortBy));
+  }
+
+  void clearFilters() {
+    updateFilter(_filter.clearAll());
+  }
 }
