@@ -133,4 +133,91 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('Charts, TopicCard, and WeakestTopicsCard edge cases', () {
+    testWidgets('DailyBarChart handles empty and all-zero 7-day series', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: const Scaffold(body: DailyBarChart(series: <DailyCount>[])),
+        ),
+      );
+      expect(find.byType(Tooltip), findsNothing);
+
+      final zeros = List<DailyCount>.generate(
+        7,
+        (i) => DailyCount(day: DateTime(2026, 11, 26 + i), count: 0),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: DailyBarChart(series: zeros)),
+        ),
+      );
+      expect(find.byType(Tooltip), findsNWidgets(7));
+    });
+
+    testWidgets('TopicCard omits Custom chip for built-in zero-count topic', (
+      tester,
+    ) async {
+      const summary = TopicSummary(
+        name: 'Binary Search',
+        isCustom: false,
+        totalSolved: 0,
+        easyCount: 0,
+        mediumCount: 0,
+        hardCount: 0,
+        totalMinutes: 0,
+        shareOfTotal: 0.0,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: const Scaffold(body: TopicCard(summary: summary)),
+        ),
+      );
+
+      expect(find.text('Binary Search'), findsOneWidget);
+      expect(find.text('Custom'), findsNothing);
+      expect(find.text('0 solved'), findsOneWidget);
+      expect(find.text('E:0'), findsOneWidget);
+      expect(find.text('M:0'), findsOneWidget);
+      expect(find.text('H:0'), findsOneWidget);
+    });
+
+    testWidgets('WeakestTopicsCard shows empty-log hint when hasAnyProblems is false', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: const Scaffold(
+            body: WeakestTopicsCard(
+              hasAnyProblems: false,
+              weakestTopics: <TopicSummary>[
+                TopicSummary(
+                  name: 'Arrays',
+                  isCustom: false,
+                  totalSolved: 0,
+                  easyCount: 0,
+                  mediumCount: 0,
+                  hardCount: 0,
+                  totalMinutes: 0,
+                  shareOfTotal: 0.0,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.text('Start logging problems to track topic gaps'),
+        findsOneWidget,
+      );
+    });
+  });
 }
