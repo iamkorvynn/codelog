@@ -21,44 +21,10 @@ class TopicsScreen extends StatelessWidget {
   final ValueChanged<String>? onFilterByTopic;
 
   Future<void> _showAddCustomTopicDialog(BuildContext context) async {
-    final textController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-
     final name = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Add Custom Topic'),
-        content: Form(
-          key: formKey,
-          child: TextFormField(
-            key: const ValueKey<String>('new_custom_topic_field'),
-            controller: textController,
-            autofocus: true,
-            decoration: const InputDecoration(
-              labelText: 'Topic Name',
-              hintText: 'e.g. Segment Tree',
-            ),
-            validator: CodeLogValidators.customTopicName,
-          ),
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: const ValueKey<String>('save_custom_topic_button'),
-            onPressed: () {
-              if (formKey.currentState?.validate() ?? false) {
-                Navigator.of(dialogContext).pop(textController.text.trim());
-              }
-            },
-            child: const Text('Add'),
-          ),
-        ],
-      ),
+      builder: (_) => const _AddCustomTopicDialog(),
     );
-    textController.dispose();
 
     if (name == null || name.isEmpty || !context.mounted) return;
     final created = await controller.addCustomTopic(name);
@@ -143,6 +109,59 @@ class TopicsScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _AddCustomTopicDialog extends StatefulWidget {
+  const _AddCustomTopicDialog();
+
+  @override
+  State<_AddCustomTopicDialog> createState() => _AddCustomTopicDialogState();
+}
+
+class _AddCustomTopicDialogState extends State<_AddCustomTopicDialog> {
+  final TextEditingController _controller = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Add Custom Topic'),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          key: const ValueKey<String>('new_custom_topic_field'),
+          controller: _controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Topic Name',
+            hintText: 'e.g. Segment Tree',
+          ),
+          validator: CodeLogValidators.customTopicName,
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const ValueKey<String>('save_custom_topic_button'),
+          onPressed: () {
+            if (_formKey.currentState?.validate() ?? false) {
+              Navigator.of(context).pop(_controller.text.trim());
+            }
+          },
+          child: const Text('Add'),
+        ),
+      ],
     );
   }
 }
