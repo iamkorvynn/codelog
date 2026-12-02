@@ -4,6 +4,7 @@ import '../models/topic_summary.dart';
 import '../services/codelog_controller.dart';
 import '../theme/codelog_colors.dart';
 import '../utils/validators.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/section_header.dart';
 import '../widgets/topic_card.dart';
 import '../widgets/weakest_topics_card.dart';
@@ -54,6 +55,25 @@ class _TopicsScreenState extends State<TopicsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _deleteCustomTopic(
+    BuildContext context,
+    TopicSummary summary,
+  ) async {
+    final matching = widget.controller.customTopics.where(
+      (t) => t.name.toLowerCase() == summary.name.toLowerCase(),
+    );
+    if (matching.isEmpty || matching.first.id == null) return;
+
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'Delete Custom Topic',
+      message: 'Remove "${summary.name}" from your custom topics list?',
+      confirmLabel: 'Delete',
+    );
+    if (!confirmed) return;
+    await widget.controller.deleteCustomTopic(matching.first.id!);
   }
 
   List<TopicSummary> _sortedSummaries(List<TopicSummary> input) {
@@ -145,6 +165,9 @@ class _TopicsScreenState extends State<TopicsScreen> {
                       }
                     },
                     onPractice: () => _openPracticeForTopic(context, summary),
+                    onDelete: summary.isCustom && summary.totalSolved == 0
+                        ? () => _deleteCustomTopic(context, summary)
+                        : null,
                   ),
                 ),
               ),
