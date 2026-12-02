@@ -6,10 +6,9 @@ import 'database_schema.dart';
 /// Manages opening, initializing, and closing the local CodeLog SQLite database.
 class DatabaseHelper {
   DatabaseHelper({
-    DatabaseFactory? databaseFactory,
-    String? databasePath,
-  })  : _databaseFactory = databaseFactory,
-        _databasePath = databasePath;
+    DatabaseFactory? this._databaseFactory,
+    String? this._databasePath,
+  });
 
   final DatabaseFactory? _databaseFactory;
   final String? _databasePath;
@@ -24,9 +23,9 @@ class DatabaseHelper {
   }
 
   Future<Database> _open() async {
-    final factory = _databaseFactory ?? sqfliteDatabaseFactory;
+    final factory = _databaseFactory ?? databaseFactory;
     final path = _databasePath ??
-        p.join(await factory.getDatabasesPath(), DatabaseSchema.databaseName);
+        p.join(await getDatabasesPath(), DatabaseSchema.databaseName);
 
     return factory.openDatabase(
       path,
