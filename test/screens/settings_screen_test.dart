@@ -117,5 +117,35 @@ void main() {
       expect(harness.controller.settings.reminderEnabled, isFalse);
       expect(harness.gateway.scheduled, isEmpty);
     });
+
+    testWidgets('opens time picker dialog from reminder time tile', (
+      tester,
+    ) async {
+      final harness = await createHarness();
+      await harness.controller.updateReminder(
+        enabled: true,
+        hour: 20,
+        minute: 0,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: SettingsScreen(controller: harness.controller)),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('20:00'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('reminder_time_tile')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(harness.controller.settings.reminderHour, 20);
+    });
   });
 }
