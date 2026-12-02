@@ -99,4 +99,55 @@ void main() {
       expect(loaded.reminderMinute, 0);
     });
   });
+
+  group('StreakCalculator edge cases', () {
+    final anchor = DateTime(2026, 12, 2, 18, 0);
+
+    test('computes 30-day unbroken streak ending today', () {
+      final list = List<Problem>.generate(
+        30,
+        (i) => _make(
+          title: 'Day $i',
+          solvedAt: DateTime(2026, 11, 3 + i, 20, 0),
+        ),
+      );
+      final summary = StreakCalculator.calculate(list, now: anchor);
+      expect(summary.currentStreak, 30);
+      expect(summary.longestStreak, 30);
+      expect(summary.practisedToday, isTrue);
+    });
+
+    test('handles single problem at 00:01 and 23:59 on consecutive days', () {
+      final list = <Problem>[
+        _make(title: 'Late', solvedAt: DateTime(2026, 12, 1, 23, 59)),
+        _make(title: 'Early', solvedAt: DateTime(2026, 12, 2, 0, 1)),
+      ];
+      final summary = StreakCalculator.calculate(list, now: anchor);
+      expect(summary.currentStreak, 2);
+      expect(summary.longestStreak, 2);
+    });
+
+    test('handles gap of 1 missed day splitting two streaks', () {
+      final list = <Problem>[
+        _make(title: 'A', solvedAt: DateTime(2026, 11, 28)),
+        _make(title: 'B', solvedAt: DateTime(2026, 11, 29)),
+        // Missed Nov 30
+        _make(title: 'C', solvedAt: DateTime(2026, 12, 1)),
+        _make(title: 'D', solvedAt: DateTime(2026, 12, 2)),
+      ];
+      final summary = StreakCalculator.calculate(list, now: anchor);
+      expect(summary.currentStreak, 2);
+      expect(summary.longestStreak, 2);
+    });
+
+    test('deleting today problems drops streak back to yesterday streak', () {
+      final yesterdayOnly = <Problem>[
+        _make(title: 'Y1', solvedAt: DateTime(2026, 12, 1, 10, 0)),
+        _make(title: 'Y2', solvedAt: DateTime(2026, 11, 30, 10, 0)),
+      ];
+      final summary = StreakCalculator.calculate(yesterdayOnly, now: anchor);
+      expect(summary.currentStreak, 2);
+      expect(summary.practisedToday, isFalse);
+    });
+  });
 }
