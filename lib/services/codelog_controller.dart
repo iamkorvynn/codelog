@@ -195,4 +195,79 @@ class CodeLogController extends ChangeNotifier {
   void clearFilters() {
     updateFilter(_filter.clearAll());
   }
+
+  Future<CustomTopic?> addCustomTopic(String name) async {
+    final created = await _topicRepository.addCustomTopic(
+      name,
+      createdAt: _nowProvider(),
+    );
+    if (created != null) {
+      await _reloadFromStorage();
+      notifyListeners();
+    }
+    return created;
+  }
+
+  Future<void> deleteCustomTopic(int id) async {
+    await _topicRepository.deleteCustomTopic(id);
+    await _reloadFromStorage();
+    notifyListeners();
+  }
+
+  Future<void> updateDailyGoal(int goal) async {
+    final clamped = goal.clamp(
+      AppSettings.minDailyGoal,
+      AppSettings.maxDailyGoal,
+    );
+    final updated = _settings.copyWith(dailyGoal: clamped);
+    await _settingsRepository.save(updated);
+    _settings = updated;
+    if (_settings.reminderEnabled) {
+      await _reminderService.applySettings(_settings);
+    }
+    _recomputeDerivedState();
+    notifyListeners();
+  }
+
+  /// Updates reminder enabled state and/or time. Returns `false` if OS
+  /// permission was denied when attempting to enable reminders.
+  Future<bool> updateReminder({
+    bool? enabled,
+    int? hour,
+    int? minute,
+  }) async {
+    final nextEnabled = enabled ?? _settings.reminderEnabled;
+    final next = _settings.copyWith(
+      reminderEnabled: nextEnabled,
+      reminderHour: hour ?? _settings.reminderHour,
+      reminderMinute: minute ?? _settings.reminderMinute,
+    );
+
+    final permitted = await _reminderService.applySettings(
+      next,
+      requestPermissionIfNeeded: nextEnabled,
+    );
+    if (!permitted) {
+      final disabled = next.copyWith(reminderEnabled: false);
+      await _settingsRepository.save(disabled);
+      _settings = disabled;
+      notifyListeners();
+      return false;
+    }
+
+    await _settingsRepository.save(next);
+    _settings = next;
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> clearAllData() async {
+    await _problemRepository.deleteAll();
+    await _topicRepository.deleteAllCustomTopics();
+    await _settingsRepository.reset();
+    await _reminderService.cancelAll();
+    _filter = const ProblemFilter();
+    await _reloadFromStorage();
+    notifyListeners();
+  }
 }
