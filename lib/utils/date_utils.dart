@@ -33,4 +33,17 @@ abstract final class CodeLogDateUtils {
     );
     return utcTo.difference(utcFrom).inDays;
   }
+
+  /// Generates [dayCount] consecutive local calendar days ending on [anchor].
+  static List<DateTime> recentLocalDays({
+    required DateTime anchor,
+    required int dayCount,
+  }) {
+    if (dayCount <= 0) return const <DateTime>[];
+    final today = startOfLocalDay(anchor);
+    return List<DateTime>.generate(
+      dayCount,
+      (index) => subtractLocalDays(today, dayCount - 1 - index),
+    );
+  }
 }
