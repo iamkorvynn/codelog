@@ -51,4 +51,27 @@ void main() {
       expect(CodeLogDateUtils.isSameLocalDay(local, sameUtc), isTrue);
     });
   });
+
+  group('DurationFormatter edge cases', () {
+    final cases = <int, String>{
+      0: '0m',
+      1: '1m',
+      59: '59m',
+      60: '1h',
+      61: '1h 1m',
+      125: '2h 5m',
+      1440: '24h',
+    };
+    for (final entry in cases.entries) {
+      test('formats ${entry.key} minutes as "${entry.value}"', () {
+        expect(DurationFormatter.formatMinutes(entry.key), entry.value);
+      });
+    }
+
+    test('formatAverageMinutes handles boundary around 60 minutes', () {
+      expect(DurationFormatter.formatAverageMinutes(59.9), '59.9m');
+      expect(DurationFormatter.formatAverageMinutes(60.0), '1h');
+      expect(DurationFormatter.formatAverageMinutes(-2.0), '—');
+    });
+  });
 }
