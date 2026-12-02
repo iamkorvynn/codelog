@@ -27,4 +27,15 @@ void main() {
       });
     }
   });
+
+  group('CodeLogDateUtils day offset matrix', () {
+    final anchor = DateTime(2026, 12, 2, 16, 45);
+    for (final offset in <int>[0, 1, 2, 7, 14, 28, 30, 60, 180, 365]) {
+      test('subtractLocalDays and calendarDaysBetween agree for offset=$offset', () {
+        final target = CodeLogDateUtils.subtractLocalDays(anchor, offset);
+        expect(CodeLogDateUtils.calendarDaysBetween(target, anchor), offset);
+        expect(CodeLogDateUtils.calendarDaysBetween(anchor, target), -offset);
+      });
+    }
+  });
 }
