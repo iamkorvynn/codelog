@@ -1,6 +1,8 @@
+import 'package:codelog/constants/platforms.dart';
 import 'package:codelog/models/models.dart';
 import 'package:codelog/services/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Problem _prob({
   String title = 'P',
@@ -23,6 +25,7 @@ Problem _prob({
 }
 
 void main() {
+  sqfliteFfiInit();
   final anchor = DateTime(2026, 12, 2, 12, 0);
 
   group('StreakCalculator length matrix', () {
@@ -104,6 +107,26 @@ void main() {
             gateway.scheduled[ReminderService.dailyReminderNotificationId];
         expect(entry?.hour, hour);
         expect(entry?.minute, 15);
+      });
+    }
+  });
+
+  group('ProblemRepository SQLite platform query matrix', () {
+    for (final platform in BuiltInPlatforms.presets) {
+      test('queries persisted $platform problems cleanly', () async {
+        final db = DatabaseHelper(
+          databaseFactory: databaseFactoryFfi,
+          databasePath: inMemoryDatabasePath,
+        );
+        final repo = ProblemRepository(db);
+        addTearDown(db.close);
+
+        await repo.insert(_prob(platform: platform, solvedAt: anchor));
+        await repo.insert(_prob(platform: 'CustomSite', solvedAt: anchor));
+
+        final results = await repo.query(ProblemFilter(platform: platform));
+        expect(results.length, 1);
+        expect(results.first.platform, platform);
       });
     }
   });
