@@ -102,5 +102,45 @@ void main() {
       expect(find.text('45.0m'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('Settings, Detail, and AddEdit screens render cleanly at 320x640', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final controller = await createPopulatedController();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: SettingsScreen(controller: controller)),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Daily Practice Goal'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final id = controller.allProblems.first.id!;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: ProblemDetailScreen(controller: controller, problemId: id),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Trapping Rain Water'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: AddEditProblemScreen(controller: controller),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Log Problem'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
