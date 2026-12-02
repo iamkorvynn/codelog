@@ -150,4 +150,63 @@ void main() {
       expect(summary.practisedToday, isFalse);
     });
   });
+
+  group('TopicAnalyzer & StatsCalculator edge cases', () {
+    final anchor = DateTime(2026, 12, 2, 14, 0);
+
+    for (final topic in BuiltInTopics.all) {
+      test('TopicAnalyzer tracks built-in topic "$topic"', () {
+        final summaries = TopicAnalyzer.summarize(<Problem>[
+          _make(
+            title: 'Solve $topic',
+            topic: topic,
+            difficulty: Difficulty.medium,
+            timeMinutes: 25,
+            solvedAt: anchor,
+          ),
+        ]);
+        final match = summaries.firstWhere((s) => s.name == topic);
+        expect(match.totalSolved, 1);
+        expect(match.mediumCount, 1);
+        expect(match.totalMinutes, 25);
+        expect(match.shareOfTotal, 1.0);
+      });
+    }
+
+    test('StatsCalculator handles problems older than 30 days accurately', () {
+      final list = <Problem>[
+        _make(
+          title: 'Old 1',
+          language: 'Java',
+          timeMinutes: 30,
+          solvedAt: DateTime(2026, 10, 1),
+        ),
+        _make(
+          title: 'Old 2',
+          language: 'Java',
+          timeMinutes: 50,
+          solvedAt: DateTime(2026, 10, 1),
+        ),
+      ];
+      final stats = StatsCalculator.calculate(list, now: anchor);
+      expect(stats.totalSolved, 2);
+      expect(stats.averageProblemsPerDay30d, 0.0);
+      expect(stats.averageMinutesPerProblem, closeTo(40.0, 0.01));
+      expect(stats.mostUsedLanguage, 'Java');
+      expect(stats.bestDay?.day, DateTime(2026, 10, 1));
+      expect(stats.bestDay?.count, 2);
+    });
+
+    test('StatsCalculator tie-breaks bestDay by most recent calendar day', () {
+      final list = <Problem>[
+        _make(title: 'D1a', solvedAt: DateTime(2026, 11, 20, 9, 0)),
+        _make(title: 'D1b', solvedAt: DateTime(2026, 11, 20, 11, 0)),
+        _make(title: 'D2a', solvedAt: DateTime(2026, 12, 1, 9, 0)),
+        _make(title: 'D2b', solvedAt: DateTime(2026, 12, 1, 11, 0)),
+      ];
+      final stats = StatsCalculator.calculate(list, now: anchor);
+      expect(stats.bestDay?.day, DateTime(2026, 12, 1));
+      expect(stats.bestDay?.count, 2);
+    });
+  });
 }
