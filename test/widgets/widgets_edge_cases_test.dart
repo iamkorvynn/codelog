@@ -78,4 +78,59 @@ void main() {
       expect(find.text('Goal reached today'), findsOneWidget);
     });
   });
+
+  group('StreakCalendarGrid & ProblemListTile edge cases', () {
+    testWidgets('StreakCalendarGrid renders 28 days with weekday header row', (
+      tester,
+    ) async {
+      final days = List<DayPractice>.generate(
+        28,
+        (i) => DayPractice(
+          day: DateTime(2026, 11, 5 + i),
+          problemCount: i % 3,
+          isToday: i == 27,
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: StreakCalendarGrid(days: days),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(GridView), findsOneWidget);
+      expect(find.byType(Tooltip), findsNWidgets(28));
+    });
+
+    testWidgets('ProblemListTile truncates long titles without layout error', (
+      tester,
+    ) async {
+      final problem = Problem(
+        title: 'Find Minimum Time to Finish All Jobs With Maximum Efficiency '
+            'and Extended Constraint Handling',
+        platform: 'GeeksforGeeks',
+        topic: 'Dynamic Programming',
+        difficulty: Difficulty.hard,
+        language: 'C++',
+        timeMinutes: 95,
+        solvedAt: DateTime(2026, 12, 2, 14, 0),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: ProblemListTile(problem: problem)),
+        ),
+      );
+
+      expect(find.text('1h 35m'), findsOneWidget);
+      expect(find.text('Hard'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
