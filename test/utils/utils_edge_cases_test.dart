@@ -154,4 +154,28 @@ void main() {
       expect(found.map((p) => p.id), <int?>[2]);
     });
   });
+
+  group('TextNormalizer & LabelFormatter edge cases', () {
+    test('collapseWhitespace handles tabs and newlines', () {
+      expect(
+        TextNormalizer.collapseWhitespace('\tSliding\n\n  Window\t'),
+        'Sliding Window',
+      );
+    });
+
+    test('mergeDistinct preserves first-seen casing across iterables', () {
+      final result = TextNormalizer.mergeDistinct(
+        <String>['Two Pointers', 'Math'],
+        <String>['two pointers', 'MATH', 'Custom Topic'],
+      );
+      expect(result, <String>['Two Pointers', 'Math', 'Custom Topic']);
+    });
+
+    test('LabelFormatter handles custom irregular plurals and 100% cap', () {
+      expect(LabelFormatter.countNoun(1, 'entry', plural: 'entries'), '1 entry');
+      expect(LabelFormatter.countNoun(3, 'entry', plural: 'entries'), '3 entries');
+      expect(LabelFormatter.percentage(4, 4), '100%');
+      expect(LabelFormatter.percentage(-1, 4), '0%');
+    });
+  });
 }
