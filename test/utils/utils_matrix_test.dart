@@ -38,4 +38,24 @@ void main() {
       });
     }
   });
+
+  group('DurationFormatter extended matrix', () {
+    final cases = <(int, String)>[
+      (5, '5m'),
+      (15, '15m'),
+      (30, '30m'),
+      (45, '45m'),
+      (60, '1h'),
+      (75, '1h 15m'),
+      (90, '1h 30m'),
+      (120, '2h'),
+      (150, '2h 30m'),
+      (245, '4h 5m'),
+    ];
+    for (final (mins, label) in cases) {
+      test('formats $mins mins as "$label"', () {
+        expect(DurationFormatter.formatMinutes(mins), label);
+      });
+    }
+  });
 }
