@@ -9,8 +9,10 @@ import '../widgets/topic_card.dart';
 import '../widgets/weakest_topics_card.dart';
 import 'add_edit_problem_screen.dart';
 
+enum _TopicSortMode { defaultOrder, mostSolved, fewestSolved }
+
 /// Displays weakest topics to practise next and per-topic breakdown cards.
-class TopicsScreen extends StatelessWidget {
+class TopicsScreen extends StatefulWidget {
   const TopicsScreen({
     super.key,
     required this.controller,
@@ -20,6 +22,13 @@ class TopicsScreen extends StatelessWidget {
   final CodeLogController controller;
   final ValueChanged<String>? onFilterByTopic;
 
+  @override
+  State<TopicsScreen> createState() => _TopicsScreenState();
+}
+
+class _TopicsScreenState extends State<TopicsScreen> {
+  _TopicSortMode _sortMode = _TopicSortMode.defaultOrder;
+
   Future<void> _showAddCustomTopicDialog(BuildContext context) async {
     final name = await showDialog<String>(
       context: context,
@@ -27,7 +36,7 @@ class TopicsScreen extends StatelessWidget {
     );
 
     if (name == null || name.isEmpty || !context.mounted) return;
-    final created = await controller.addCustomTopic(name);
+    final created = await widget.controller.addCustomTopic(name);
     if (!context.mounted) return;
     if (created == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -40,21 +49,43 @@ class TopicsScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => AddEditProblemScreen(
-          controller: controller,
+          controller: widget.controller,
           initialTopic: topic.name,
         ),
       ),
     );
   }
 
+  List<TopicSummary> _sortedSummaries(List<TopicSummary> input) {
+    final list = input.toList();
+    switch (_sortMode) {
+      case _TopicSortMode.defaultOrder:
+        return list;
+      case _TopicSortMode.mostSolved:
+        list.sort((a, b) {
+          final cmp = b.totalSolved.compareTo(a.totalSolved);
+          if (cmp != 0) return cmp;
+          return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+        });
+        return list;
+      case _TopicSortMode.fewestSolved:
+        list.sort((a, b) {
+          final cmp = a.totalSolved.compareTo(b.totalSolved);
+          if (cmp != 0) return cmp;
+          return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+        });
+        return list;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: controller,
+      animation: widget.controller,
       builder: (context, _) {
-        final summaries = controller.topicSummaries;
-        final weakest = controller.weakestTopics;
-        final hasAnyProblems = controller.allProblems.isNotEmpty;
+        final summaries = _sortedSummaries(widget.controller.topicSummaries);
+        final weakest = widget.controller.weakestTopics;
+        final hasAnyProblems = widget.controller.allProblems.isNotEmpty;
 
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
@@ -65,8 +96,8 @@ class TopicsScreen extends StatelessWidget {
                 weakestTopics: weakest,
                 hasAnyProblems: hasAnyProblems,
                 onSelectTopic: (topic) {
-                  if (onFilterByTopic != null && topic.totalSolved > 0) {
-                    onFilterByTopic!(topic.name);
+                  if (widget.onFilterByTopic != null && topic.totalSolved > 0) {
+                    widget.onFilterByTopic!(topic.name);
                   } else {
                     _openPracticeForTopic(context, topic);
                   }
@@ -80,23 +111,46 @@ class TopicsScreen extends StatelessWidget {
                 onAction: () => _showAddCustomTopicDialog(context),
               ),
               const SizedBox(height: 10),
+              SegmentedButton<_TopicSortMode>(
+                segments: const <ButtonSegment<_TopicSortMode>>[
+                  ButtonSegment<_TopicSortMode>(
+                    value: _TopicSortMode.defaultOrder,
+                    label: Text('Default'),
+                  ),
+                  ButtonSegment<_TopicSortMode>(
+                    value: _TopicSortMode.mostSolved,
+                    label: Text('Most Solved'),
+                  ),
+                  ButtonSegment<_TopicSortMode>(
+                    value: _TopicSortMode.fewestSolved,
+                    label: Text('Weakest'),
+                  ),
+                ],
+                selected: <_TopicSortMode>{_sortMode},
+                onSelectionChanged: (sel) {
+                  if (sel.isNotEmpty) {
+                    setState(() => _sortMode = sel.first);
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
               ...summaries.map(
                 (summary) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: TopicCard(
                     summary: summary,
                     onTap: () {
-                      if (onFilterByTopic != null) {
-                        onFilterByTopic!(summary.name);
+                      if (widget.onFilterByTopic != null) {
+                        widget.onFilterByTopic!(summary.name);
                       }
                     },
                     onPractice: () => _openPracticeForTopic(context, summary),
                   ),
                 ),
               ),
-              if (controller.customTopics.isNotEmpty) ...<Widget>[
+              if (widget.controller.customTopics.isNotEmpty) ...<Widget>[
                 const SizedBox(height: 6),
-                Text(
+                const Text(
                   'Custom topics stay tracked even when 0 problems remain.',
                   style: TextStyle(
                     fontSize: 11,
