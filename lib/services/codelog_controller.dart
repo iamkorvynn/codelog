@@ -1,0 +1,137 @@
+import 'package:flutter/foundation.dart';
+
+import '../constants/platforms.dart';
+import '../constants/topics.dart';
+import '../models/app_settings.dart';
+import '../models/custom_topic.dart';
+import '../models/daily_goal_progress.dart';
+import '../models/problem.dart';
+import '../models/problem_filter.dart';
+import '../models/stats_summary.dart';
+import '../models/streak_summary.dart';
+import '../models/topic_summary.dart';
+import '../utils/date_utils.dart';
+import '../utils/problem_query.dart';
+import '../utils/text_normalizer.dart';
+import 'problem_repository.dart';
+import 'reminder_service.dart';
+import 'settings_repository.dart';
+import 'stats_calculator.dart';
+import 'streak_calculator.dart';
+import 'topic_analyzer.dart';
+import 'topic_repository.dart';
+
+/// Reactive application controller managing SQLite data and derived metrics.
+class CodeLogController extends ChangeNotifier {
+  CodeLogController({
+    required ProblemRepository problemRepository,
+    required TopicRepository topicRepository,
+    required SettingsRepository settingsRepository,
+    required ReminderService reminderService,
+    DateTime Function()? nowProvider,
+  })  : _problemRepository = problemRepository,
+        _topicRepository = topicRepository,
+        _settingsRepository = settingsRepository,
+        _reminderService = reminderService,
+        _nowProvider = nowProvider ?? DateTime.now;
+
+  final ProblemRepository _problemRepository;
+  final TopicRepository _topicRepository;
+  final SettingsRepository _settingsRepository;
+  final ReminderService _reminderService;
+  final DateTime Function() _nowProvider;
+
+  bool _isInitialized = false;
+  bool _isLoading = false;
+
+  List<Problem> _allProblems = const <Problem>[];
+  List<Problem> _filteredProblems = const <Problem>[];
+  List<CustomTopic> _customTopics = const <CustomTopic>[];
+  AppSettings _settings = const AppSettings();
+  ProblemFilter _filter = const ProblemFilter();
+
+  StreakSummary _streakSummary = StreakSummary.empty;
+  List<TopicSummary> _topicSummaries = const <TopicSummary>[];
+  List<TopicSummary> _weakestTopics = const <TopicSummary>[];
+  StatsSummary _statsSummary = StatsSummary.empty;
+  DailyGoalProgress _dailyGoalProgress = const DailyGoalProgress(
+    solvedToday: 0,
+    goal: AppSettings.defaultDailyGoal,
+  );
+
+  bool get isInitialized => _isInitialized;
+  bool get isLoading => _isLoading;
+
+  List<Problem> get allProblems => _allProblems;
+  List<Problem> get filteredProblems => _filteredProblems;
+  List<Problem> get recentProblems => _allProblems.take(5).toList();
+  List<CustomTopic> get customTopics => _customTopics;
+  AppSettings get settings => _settings;
+  ProblemFilter get filter => _filter;
+
+  StreakSummary get streakSummary => _streakSummary;
+  List<TopicSummary> get topicSummaries => _topicSummaries;
+  List<TopicSummary> get weakestTopics => _weakestTopics;
+  StatsSummary get statsSummary => _statsSummary;
+  DailyGoalProgress get dailyGoalProgress => _dailyGoalProgress;
+
+  List<String> get availableTopics => TextNormalizer.mergeDistinct(
+        BuiltInTopics.all,
+        <String>[
+          ..._customTopics.map((t) => t.name),
+          ..._allProblems.map((p) => p.topic),
+        ],
+      );
+
+  List<String> get availablePlatforms => TextNormalizer.mergeDistinct(
+        BuiltInPlatforms.presets,
+        _allProblems.map((p) => p.platform),
+      );
+
+  List<String> get availableLanguages => TextNormalizer.mergeDistinct(
+        _allProblems.map((p) => p.language),
+      );
+
+  Future<void> initialize() async {
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await _reminderService.initialize();
+      await _reloadFromStorage();
+      if (_settings.reminderEnabled) {
+        await _reminderService.applySettings(_settings);
+      }
+      _isInitialized = true;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _reloadFromStorage() async {
+    _allProblems = await _problemRepository.getAll();
+    _customTopics = await _topicRepository.getCustomTopics();
+    _settings = await _settingsRepository.load();
+    _recomputeDerivedState();
+  }
+
+  void _recomputeDerivedState() {
+    final now = _nowProvider();
+    _filteredProblems = ProblemQuery.apply(_allProblems, _filter);
+    _streakSummary = StreakCalculator.calculate(_allProblems, now: now);
+    _topicSummaries = TopicAnalyzer.summarize(
+      _allProblems,
+      customTopics: _customTopics.map((t) => t.name),
+    );
+    _weakestTopics = TopicAnalyzer.weakestTopics(_topicSummaries, limit: 3);
+    _statsSummary = StatsCalculator.calculate(_allProblems, now: now);
+
+    final solvedToday = _allProblems
+        .where((p) => CodeLogDateUtils.isSameLocalDay(p.solvedAt, now))
+        .length;
+    _dailyGoalProgress = DailyGoalProgress(
+      solvedToday: solvedToday,
+      goal: _settings.dailyGoal,
+    );
+  }
+}
