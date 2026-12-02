@@ -58,4 +58,19 @@ void main() {
       });
     }
   });
+
+  group('CodeLogValidators invalid input matrix', () {
+    for (final badTime in <String>['0', '-1', '-99', 'abc', '1.5', '15m', '1441']) {
+      test('rejects invalid time "$badTime"', () {
+        expect(CodeLogValidators.optionalPositiveMinutes(badTime), isNotNull);
+        expect(CodeLogValidators.parseOptionalMinutes(badTime), 0);
+      });
+    }
+
+    for (final badGoal in <String>['', ' ', '0', '-3', '51', 'abc']) {
+      test('rejects invalid daily goal "$badGoal"', () {
+        expect(CodeLogValidators.dailyGoal(badGoal), isNotNull);
+      });
+    }
+  });
 }
