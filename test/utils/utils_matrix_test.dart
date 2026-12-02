@@ -73,4 +73,55 @@ void main() {
       });
     }
   });
+
+  group('ProblemQuery sort-order matrix', () {
+    final dataset = <Problem>[
+      Problem(
+        id: 1,
+        title: 'A',
+        platform: 'LeetCode',
+        topic: 'Arrays',
+        difficulty: Difficulty.medium,
+        language: 'Python',
+        timeMinutes: 25,
+        solvedAt: DateTime(2026, 12, 1),
+      ),
+      Problem(
+        id: 2,
+        title: 'B',
+        platform: 'Codeforces',
+        topic: 'Math',
+        difficulty: Difficulty.hard,
+        language: 'C++',
+        timeMinutes: 10,
+        solvedAt: DateTime(2026, 12, 2),
+      ),
+      Problem(
+        id: 3,
+        title: 'C',
+        platform: 'HackerRank',
+        topic: 'Strings',
+        difficulty: Difficulty.easy,
+        language: 'Dart',
+        timeMinutes: 0,
+        solvedAt: DateTime(2026, 11, 30),
+      ),
+    ];
+
+    final expectedIds = <ProblemSortBy, List<int?>>{
+      ProblemSortBy.dateNewest: <int?>[2, 1, 3],
+      ProblemSortBy.dateOldest: <int?>[3, 1, 2],
+      ProblemSortBy.difficultyDesc: <int?>[2, 1, 3],
+      ProblemSortBy.difficultyAsc: <int?>[3, 1, 2],
+      ProblemSortBy.timeDesc: <int?>[1, 2, 3],
+      ProblemSortBy.timeAsc: <int?>[2, 1, 3],
+    };
+
+    for (final entry in expectedIds.entries) {
+      test('sorts correctly for ${entry.key.name}', () {
+        final sorted = ProblemQuery.sort(dataset, entry.key);
+        expect(sorted.map((p) => p.id), entry.value);
+      });
+    }
+  });
 }
