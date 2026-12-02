@@ -114,5 +114,90 @@ void main() {
         0,
       );
     });
+
+    test('applies search, filter, sort, and clearFilters reactively', () async {
+      await controller.addProblem(
+        Problem(
+          title: 'Merge Intervals',
+          platform: 'LeetCode',
+          topic: 'Arrays',
+          difficulty: Difficulty.medium,
+          language: 'Python',
+          timeMinutes: 25,
+          solvedAt: DateTime(2026, 12, 1),
+        ),
+      );
+      await controller.addProblem(
+        Problem(
+          title: 'Binary Search',
+          platform: 'Codeforces',
+          topic: 'Binary Search',
+          difficulty: Difficulty.easy,
+          language: 'C++',
+          timeMinutes: 10,
+          solvedAt: DateTime(2026, 12, 2),
+        ),
+      );
+
+      controller.setSearchQuery('merge');
+      expect(controller.filteredProblems.length, 1);
+      expect(controller.filteredProblems.first.title, 'Merge Intervals');
+
+      controller.clearFilters();
+      expect(controller.filteredProblems.length, 2);
+
+      controller.setSortBy(ProblemSortBy.timeAsc);
+      expect(
+        controller.filteredProblems.map((p) => p.title),
+        <String>['Binary Search', 'Merge Intervals'],
+      );
+    });
+
+    test('updates daily goal, reminder schedule, and clears all data', () async {
+      await controller.addCustomTopic('Monotonic Stack');
+      expect(controller.availableTopics, contains('Monotonic Stack'));
+
+      await controller.updateDailyGoal(5);
+      expect(controller.settings.dailyGoal, 5);
+      expect(controller.dailyGoalProgress.goal, 5);
+
+      final permitted = await controller.updateReminder(
+        enabled: true,
+        hour: 21,
+        minute: 30,
+      );
+      expect(permitted, isTrue);
+      expect(controller.settings.reminderEnabled, isTrue);
+      expect(
+        notifications.scheduled[ReminderService.dailyReminderNotificationId]
+            ?.hour,
+        21,
+      );
+
+      await controller.addProblem(
+        Problem(
+          title: 'Daily Test',
+          platform: 'LeetCode',
+          topic: 'Monotonic Stack',
+          difficulty: Difficulty.medium,
+          language: 'Dart',
+          timeMinutes: 20,
+          solvedAt: currentNow,
+        ),
+      );
+
+      await controller.clearAllData();
+      expect(controller.allProblems, isEmpty);
+      expect(controller.customTopics, isEmpty);
+      expect(controller.settings, equals(const AppSettings()));
+      expect(notifications.scheduled, isEmpty);
+    });
+
+    test('disables reminder if notification permission is denied', () async {
+      notifications.permissionGranted = false;
+      final ok = await controller.updateReminder(enabled: true);
+      expect(ok, isFalse);
+      expect(controller.settings.reminderEnabled, isFalse);
+    });
   });
 }
