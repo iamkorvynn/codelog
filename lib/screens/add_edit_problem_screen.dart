@@ -1,0 +1,424 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../constants/languages.dart';
+import '../constants/platforms.dart';
+import '../models/difficulty.dart';
+import '../models/problem.dart';
+import '../services/codelog_controller.dart';
+import '../theme/codelog_colors.dart';
+import '../utils/date_formatters.dart';
+import '../utils/text_normalizer.dart';
+import '../utils/validators.dart';
+
+/// Add or edit a solved coding problem using a SingleChildScrollView + Column
+/// form so off-screen fields always remain mounted and validated on save.
+class AddEditProblemScreen extends StatefulWidget {
+  const AddEditProblemScreen({
+    super.key,
+    required this.controller,
+    this.existingProblem,
+    this.initialTopic,
+  });
+
+  final CodeLogController controller;
+  final Problem? existingProblem;
+  final String? initialTopic;
+
+  bool get isEditing => existingProblem != null;
+
+  @override
+  State<AddEditProblemScreen> createState() => _AddEditProblemScreenState();
+}
+
+class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
+  static const String _customOption = 'Custom';
+
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  late final TextEditingController _titleController;
+  late final TextEditingController _customPlatformController;
+  late final TextEditingController _customTopicController;
+  late final TextEditingController _customLanguageController;
+  late final TextEditingController _timeController;
+  late final TextEditingController _notesController;
+
+  late String _selectedPlatform;
+  late String _selectedTopic;
+  late Difficulty _selectedDifficulty;
+  late String _selectedLanguage;
+  late DateTime _solvedDate;
+  bool _isSaving = false;
+
+  late final List<String> _topicOptions;
+  late final List<String> _languageOptions;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existingProblem;
+
+    _titleController = TextEditingController(text: existing?.title ?? '');
+    _timeController = TextEditingController(
+      text: existing != null && existing.timeMinutes > 0
+          ? existing.timeMinutes.toString()
+          : '',
+    );
+    _notesController = TextEditingController(text: existing?.notes ?? '');
+
+    // Platform
+    final existingPlatform = existing?.platform.trim() ?? '';
+    if (existingPlatform.isEmpty) {
+      _selectedPlatform = BuiltInPlatforms.presets.first;
+      _customPlatformController = TextEditingController();
+    } else if (BuiltInPlatforms.isBuiltIn(existingPlatform)) {
+      _selectedPlatform = BuiltInPlatforms.presets.firstWhere(
+        (p) => p.toLowerCase() == existingPlatform.toLowerCase(),
+      );
+      _customPlatformController = TextEditingController();
+    } else {
+      _selectedPlatform = _customOption;
+      _customPlatformController = TextEditingController(text: existingPlatform);
+    }
+
+    // Topic
+    _topicOptions = TextNormalizer.mergeDistinct(
+      widget.controller.availableTopics,
+      existing != null ? <String>[existing.topic] : const <String>[],
+    );
+    final seedTopic = existing?.topic ?? widget.initialTopic ?? '';
+    if (seedTopic.isNotEmpty &&
+        _topicOptions.any((t) => t.toLowerCase() == seedTopic.toLowerCase())) {
+      _selectedTopic = _topicOptions.firstWhere(
+        (t) => t.toLowerCase() == seedTopic.toLowerCase(),
+      );
+      _customTopicController = TextEditingController();
+    } else if (seedTopic.isNotEmpty) {
+      _selectedTopic = _customOption;
+      _customTopicController = TextEditingController(text: seedTopic);
+    } else {
+      _selectedTopic = _topicOptions.first;
+      _customTopicController = TextEditingController();
+    }
+
+    // Difficulty
+    _selectedDifficulty = existing?.difficulty ?? Difficulty.medium;
+
+    // Language
+    _languageOptions = TextNormalizer.mergeDistinct(
+      CommonLanguages.presets,
+      widget.controller.availableLanguages,
+    );
+    final existingLang = existing?.language.trim() ?? '';
+    if (existingLang.isEmpty) {
+      _selectedLanguage = _languageOptions.first;
+      _customLanguageController = TextEditingController();
+    } else if (_languageOptions
+        .any((l) => l.toLowerCase() == existingLang.toLowerCase())) {
+      _selectedLanguage = _languageOptions.firstWhere(
+        (l) => l.toLowerCase() == existingLang.toLowerCase(),
+      );
+      _customLanguageController = TextEditingController();
+    } else {
+      _selectedLanguage = _customOption;
+      _customLanguageController = TextEditingController(text: existingLang);
+    }
+
+    _solvedDate = existing?.solvedAt ?? DateTime.now();
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _customPlatformController.dispose();
+    _customTopicController.dispose();
+    _customLanguageController.dispose();
+    _timeController.dispose();
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _solvedDate.isAfter(now) ? now : _solvedDate,
+      firstDate: DateTime(2015),
+      lastDate: now.add(const Duration(days: 1)),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _solvedDate = DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        _solvedDate.hour,
+        _solvedDate.minute,
+      );
+    });
+  }
+
+  Future<void> _save() async {
+    if (_isSaving) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      final platform = _selectedPlatform == _customOption
+          ? TextNormalizer.collapseWhitespace(_customPlatformController.text)
+          : _selectedPlatform;
+      final topic = _selectedTopic == _customOption
+          ? TextNormalizer.collapseWhitespace(_customTopicController.text)
+          : _selectedTopic;
+      final language = _selectedLanguage == _customOption
+          ? TextNormalizer.collapseWhitespace(_customLanguageController.text)
+          : _selectedLanguage;
+      final timeMinutes = CodeLogValidators.parseOptionalMinutes(
+        _timeController.text,
+      );
+
+      final problem = Problem(
+        id: widget.existingProblem?.id,
+        title: _titleController.text.trim(),
+        platform: platform,
+        topic: topic,
+        difficulty: _selectedDifficulty,
+        language: language,
+        timeMinutes: timeMinutes,
+        solvedAt: _solvedDate,
+        notes: _notesController.text.trim(),
+      );
+
+      if (widget.isEditing) {
+        await widget.controller.updateProblem(problem);
+      } else {
+        await widget.controller.addProblem(problem);
+      }
+
+      if (mounted) {
+        Navigator.of(context).pop(true);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.isEditing ? 'Edit Problem' : 'Log Problem'),
+      ),
+      body: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              TextFormField(
+                key: const ValueKey<String>('problem_title_field'),
+                controller: _titleController,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Problem Title',
+                  hintText: 'e.g. Two Sum',
+                ),
+                validator: CodeLogValidators.problemTitle,
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                key: const ValueKey<String>('platform_dropdown'),
+                initialValue: _selectedPlatform,
+                decoration: const InputDecoration(labelText: 'Platform'),
+                items: BuiltInPlatforms.allWithCustom
+                    .map(
+                      (platform) => DropdownMenuItem<String>(
+                        value: platform,
+                        child: Text(platform),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _selectedPlatform = value);
+                  }
+                },
+              ),
+              if (_selectedPlatform == _customOption) ...<Widget>[
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const ValueKey<String>('custom_platform_field'),
+                  controller: _customPlatformController,
+                  decoration: const InputDecoration(
+                    labelText: 'Custom Platform Name',
+                    hintText: 'e.g. AtCoder',
+                  ),
+                  validator: (val) => CodeLogValidators.requiredText(
+                    val,
+                    fieldName: 'Custom platform',
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                key: const ValueKey<String>('topic_dropdown'),
+                initialValue: _selectedTopic,
+                decoration: const InputDecoration(labelText: 'Topic'),
+                items: <String>[..._topicOptions, _customOption]
+                    .map(
+                      (topic) => DropdownMenuItem<String>(
+                        value: topic,
+                        child: Text(topic),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _selectedTopic = value);
+                  }
+                },
+              ),
+              if (_selectedTopic == _customOption) ...<Widget>[
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const ValueKey<String>('custom_topic_field'),
+                  controller: _customTopicController,
+                  decoration: const InputDecoration(
+                    labelText: 'Custom Topic Name',
+                    hintText: 'e.g. Segment Tree',
+                  ),
+                  validator: CodeLogValidators.customTopicName,
+                ),
+              ],
+              const SizedBox(height: 16),
+              const Text(
+                'Difficulty',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: CodeLogColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              SegmentedButton<Difficulty>(
+                segments: Difficulty.values
+                    .map(
+                      (d) => ButtonSegment<Difficulty>(
+                        value: d,
+                        label: Text(d.label),
+                      ),
+                    )
+                    .toList(),
+                selected: <Difficulty>{_selectedDifficulty},
+                onSelectionChanged: (selection) {
+                  if (selection.isNotEmpty) {
+                    setState(() => _selectedDifficulty = selection.first);
+                  }
+                },
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                key: const ValueKey<String>('language_dropdown'),
+                initialValue: _selectedLanguage,
+                decoration: const InputDecoration(labelText: 'Language Used'),
+                items: <String>[..._languageOptions, _customOption]
+                    .map(
+                      (lang) => DropdownMenuItem<String>(
+                        value: lang,
+                        child: Text(lang),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _selectedLanguage = value);
+                  }
+                },
+              ),
+              if (_selectedLanguage == _customOption) ...<Widget>[
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const ValueKey<String>('custom_language_field'),
+                  controller: _customLanguageController,
+                  decoration: const InputDecoration(
+                    labelText: 'Custom Language',
+                    hintText: 'e.g. Haskell',
+                  ),
+                  validator: (val) => CodeLogValidators.requiredText(
+                    val,
+                    fieldName: 'Language',
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey<String>('time_minutes_field'),
+                      controller: _timeController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Time (minutes)',
+                        hintText: 'Optional',
+                      ),
+                      validator: CodeLogValidators.optionalPositiveMinutes,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: InkWell(
+                      key: const ValueKey<String>('date_picker_field'),
+                      onTap: _pickDate,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InputDecorator(
+                        decoration: const InputDecoration(
+                          labelText: 'Date Solved',
+                          suffixIcon: Icon(Icons.calendar_today_rounded, size: 18),
+                        ),
+                        child: Text(
+                          DateFormatters.formatShortDate(_solvedDate),
+                          style: const TextStyle(
+                            color: CodeLogColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const ValueKey<String>('notes_field'),
+                controller: _notesController,
+                minLines: 3,
+                maxLines: 6,
+                decoration: const InputDecoration(
+                  labelText: 'Notes (Approach / Takeaways)',
+                  hintText: 'Optional intuition, complexity, or edge cases...',
+                  alignLabelWithHint: true,
+                ),
+              ),
+              const SizedBox(height: 24),
+              FilledButton.icon(
+                key: const ValueKey<String>('save_problem_button'),
+                onPressed: _isSaving ? null : _save,
+                icon: const Icon(Icons.save_rounded),
+                label: Text(
+                  widget.isEditing ? 'Save Changes' : 'Save Problem',
+                ),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
