@@ -117,4 +117,25 @@ void main() {
       expect(min, isNot(equals(max)));
     });
   });
+
+  group('DailyGoalProgress & Difficulty edge cases', () {
+    for (var solved = 0; solved <= 5; solved++) {
+      test('DailyGoalProgress computes remaining and fraction for $solved / 3', () {
+        final p = DailyGoalProgress(solvedToday: solved, goal: 3);
+        expect(p.isGoalReached, solved >= 3);
+        expect(p.remaining, solved >= 3 ? 0 : 3 - solved);
+        expect(p.fraction, closeTo((solved / 3).clamp(0.0, 1.0), 0.0001));
+      });
+    }
+
+    test('Difficulty ranks strictly increase from easy to hard', () {
+      expect(Difficulty.easy.rank < Difficulty.medium.rank, isTrue);
+      expect(Difficulty.medium.rank < Difficulty.hard.rank, isTrue);
+    });
+
+    test('Difficulty.fromString rejects empty and partial values', () {
+      expect(() => Difficulty.fromString(''), throwsArgumentError);
+      expect(() => Difficulty.fromString('med'), throwsArgumentError);
+    });
+  });
 }
