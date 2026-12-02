@@ -22,4 +22,12 @@ abstract final class BuiltInTopics {
     final normalized = topic.trim().toLowerCase();
     return all.any((t) => t.toLowerCase() == normalized);
   }
+
+  static String canonicalize(String topic) {
+    final normalized = topic.trim().toLowerCase();
+    for (final preset in all) {
+      if (preset.toLowerCase() == normalized) return preset;
+    }
+    return topic.trim();
+  }
 }
