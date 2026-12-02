@@ -391,6 +391,36 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: <Widget>[
+                  ActionChip(
+                    key: const ValueKey<String>('quick_date_today'),
+                    label: const Text('Today'),
+                    onPressed: () {
+                      final now = DateTime.now();
+                      setState(() => _solvedDate = now);
+                    },
+                  ),
+                  ActionChip(
+                    key: const ValueKey<String>('quick_date_yesterday'),
+                    label: const Text('Yesterday'),
+                    onPressed: () {
+                      final now = DateTime.now();
+                      setState(
+                        () => _solvedDate = DateTime(
+                          now.year,
+                          now.month,
+                          now.day - 1,
+                          now.hour,
+                          now.minute,
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
               TextFormField(
                 key: const ValueKey<String>('notes_field'),
