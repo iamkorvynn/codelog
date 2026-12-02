@@ -84,4 +84,27 @@ void main() {
       });
     }
   });
+
+  group('ReminderService schedule matrix', () {
+    for (final hour in <int>[0, 6, 9, 12, 17, 20, 22, 23]) {
+      test('schedules daily reminder at hour=$hour', () async {
+        final gateway = FakeNotificationGateway();
+        final service = ReminderService(gateway);
+        final ok = await service.applySettings(
+          AppSettings(
+            dailyGoal: 3,
+            reminderEnabled: true,
+            reminderHour: hour,
+            reminderMinute: 15,
+          ),
+          requestPermissionIfNeeded: true,
+        );
+        expect(ok, isTrue);
+        final entry =
+            gateway.scheduled[ReminderService.dailyReminderNotificationId];
+        expect(entry?.hour, hour);
+        expect(entry?.minute, 15);
+      });
+    }
+  });
 }
