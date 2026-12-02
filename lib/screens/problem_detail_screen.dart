@@ -169,9 +169,11 @@ class ProblemDetailScreen extends StatelessWidget {
                               color: CodeLogColors.accent,
                             ),
                             SizedBox(width: 8),
-                            Text(
-                              'Approach & Takeaways',
-                              style: CodeLogTextStyles.sectionTitle,
+                            Expanded(
+                              child: Text(
+                                'Approach & Takeaways',
+                                style: CodeLogTextStyles.sectionTitle,
+                              ),
                             ),
                           ],
                         ),
@@ -220,8 +222,8 @@ class _MetadataRow extends StatelessWidget {
         Icon(icon, size: 18, color: CodeLogColors.textSecondary),
         const SizedBox(width: 10),
         Text(label, style: CodeLogTextStyles.mutedCaption),
-        const Spacer(),
-        Flexible(
+        const SizedBox(width: 12),
+        Expanded(
           child: Text(
             value,
             textAlign: TextAlign.end,

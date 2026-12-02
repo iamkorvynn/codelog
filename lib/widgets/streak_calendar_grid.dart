@@ -88,21 +88,24 @@ class StreakCalendarGrid extends StatelessWidget {
           },
         ),
         const SizedBox(height: 10),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: <Widget>[
-            _LegendDot(color: CodeLogColors.streakEmpty, label: 'Missed'),
-            const SizedBox(width: 12),
-            _LegendDot(
-              color: CodeLogColors.accent.withValues(alpha: 0.7),
-              label: '1 solved',
-            ),
-            const SizedBox(width: 12),
-            const _LegendDot(
-              color: CodeLogColors.accent,
-              label: '2+ solved',
-            ),
-          ],
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 12,
+            runSpacing: 6,
+            children: <Widget>[
+              _LegendDot(color: CodeLogColors.streakEmpty, label: 'Missed'),
+              _LegendDot(
+                color: CodeLogColors.accent.withValues(alpha: 0.7),
+                label: '1 solved',
+              ),
+              const _LegendDot(
+                color: CodeLogColors.accent,
+                label: '2+ solved',
+              ),
+            ],
+          ),
         ),
       ],
     );

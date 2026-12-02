@@ -9,7 +9,7 @@ void main() {
 
   Future<CodeLogController> createController() async {
     final db = DatabaseHelper(
-      databaseFactory: databaseFactoryFfi,
+      databaseFactory: databaseFactoryFfiNoIsolate,
       databasePath: inMemoryDatabasePath,
     );
     final controller = CodeLogController(

@@ -54,7 +54,7 @@ abstract final class CodeLogValidators {
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) return 0;
     final parsed = int.tryParse(trimmed);
-    if (parsed == null || parsed <= 0) return 0;
+    if (parsed == null || parsed <= 0 || parsed > 1440) return 0;
     return parsed;
   }
 

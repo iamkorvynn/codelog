@@ -12,7 +12,7 @@ void main() {
 
   Future<CodeLogController> createPopulatedController() async {
     final db = DatabaseHelper(
-      databaseFactory: databaseFactoryFfi,
+      databaseFactory: databaseFactoryFfiNoIsolate,
       databasePath: inMemoryDatabasePath,
     );
     final controller = CodeLogController(
@@ -152,7 +152,10 @@ void main() {
       await tester.pump();
 
       expect(find.text('1 / 2'), findsOneWidget);
-      await tester.tap(find.text('Trapping Rain Water'));
+      final problemFinder = find.text('Trapping Rain Water');
+      await tester.ensureVisible(problemFinder);
+      await tester.pump();
+      await tester.tap(problemFinder);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
@@ -169,7 +172,7 @@ void main() {
       await tester.pump();
       await tester.tap(saveBtn);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('Trapping Rain Water II'), findsOneWidget);
 

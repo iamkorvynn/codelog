@@ -12,7 +12,7 @@ void main() {
   Future<({CodeLogController controller, FakeNotificationGateway gateway})>
       createHarness() async {
     final db = DatabaseHelper(
-      databaseFactory: databaseFactoryFfi,
+      databaseFactory: databaseFactoryFfiNoIsolate,
       databasePath: inMemoryDatabasePath,
     );
     final gateway = FakeNotificationGateway();

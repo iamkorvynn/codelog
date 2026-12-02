@@ -12,7 +12,7 @@ void main() {
   Future<({CodeLogController controller, FakeNotificationGateway gateway})>
       createHarness() async {
     final db = DatabaseHelper(
-      databaseFactory: databaseFactoryFfi,
+      databaseFactory: databaseFactoryFfiNoIsolate,
       databasePath: inMemoryDatabasePath,
     );
     final gateway = FakeNotificationGateway();
@@ -95,39 +95,64 @@ void main() {
         find.byKey(const ValueKey<String>('platform_dropdown')),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.tap(find.text('Custom').last);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 350));
 
       await tester.enterText(
         find.byKey(const ValueKey<String>('custom_platform_field')),
         'AtCoder',
       );
+      await tester.pump(const Duration(milliseconds: 200));
 
-      await tester.tap(find.byKey(const ValueKey<String>('topic_dropdown')));
+      final topicDropdown = find.byKey(const ValueKey<String>('topic_dropdown'));
+      await tester.ensureVisible(topicDropdown);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(topicDropdown);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.tap(find.text('Custom').last);
+      await tester.pump(const Duration(milliseconds: 350));
+      final topicCustom = find.descendant(
+        of: find.byType(Scrollable).last,
+        matching: find.text('Custom'),
+      );
+      await tester.scrollUntilVisible(
+        topicCustom,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(topicCustom);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       await tester.enterText(
         find.byKey(const ValueKey<String>('custom_topic_field')),
         'Fenwick Tree',
       );
+      await tester.pump(const Duration(milliseconds: 200));
 
       final langDropdown = find.byKey(
         const ValueKey<String>('language_dropdown'),
       );
       await tester.ensureVisible(langDropdown);
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(langDropdown);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
-      await tester.tap(find.text('Custom').last);
+      await tester.pump(const Duration(milliseconds: 350));
+      final langCustom = find.descendant(
+        of: find.byType(Scrollable).last,
+        matching: find.text('Custom'),
+      );
+      await tester.scrollUntilVisible(
+        langCustom,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(langCustom);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       await tester.enterText(
         find.byKey(const ValueKey<String>('custom_language_field')),
@@ -164,12 +189,13 @@ void main() {
         find.byKey(const ValueKey<String>('problem_title_field')),
         'Yesterday Problem',
       );
+      await tester.pump(const Duration(milliseconds: 200));
 
       final yesterdayChip = find.byKey(
         const ValueKey<String>('quick_date_yesterday'),
       );
       await tester.ensureVisible(yesterdayChip);
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(yesterdayChip);
       await tester.pump();
 
@@ -238,10 +264,10 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey<String>('sort_menu_button')));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 350));
       await tester.tap(find.text('Shortest time'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 350));
 
       expect(
         harness.controller.filteredProblems.map((p) => p.title),

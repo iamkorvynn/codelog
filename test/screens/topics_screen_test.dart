@@ -11,7 +11,7 @@ void main() {
 
   Future<CodeLogController> createController() async {
     final db = DatabaseHelper(
-      databaseFactory: databaseFactoryFfi,
+      databaseFactory: databaseFactoryFfiNoIsolate,
       databasePath: inMemoryDatabasePath,
     );
     final controller = CodeLogController(
@@ -96,7 +96,10 @@ void main() {
       expect(controller.customTopics.map((t) => t.name), <String>['Trie']);
       expect(find.text('All Topics (16)'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+      final deleteIcon = find.byIcon(Icons.delete_outline_rounded);
+      await tester.ensureVisible(deleteIcon);
+      await tester.pump();
+      await tester.tap(deleteIcon);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.text('Delete Custom Topic'), findsOneWidget);

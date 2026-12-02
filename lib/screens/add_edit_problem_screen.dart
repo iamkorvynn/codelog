@@ -232,6 +232,7 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
               DropdownButtonFormField<String>(
                 key: const ValueKey<String>('platform_dropdown'),
                 initialValue: _selectedPlatform,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Platform'),
                 items: BuiltInPlatforms.allWithCustom
                     .map(
@@ -266,6 +267,7 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
               DropdownButtonFormField<String>(
                 key: const ValueKey<String>('topic_dropdown'),
                 initialValue: _selectedTopic,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Topic'),
                 items: <String>[..._topicOptions, _customOption]
                     .map(
@@ -303,26 +305,36 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              SegmentedButton<Difficulty>(
-                segments: Difficulty.values
-                    .map(
-                      (d) => ButtonSegment<Difficulty>(
-                        value: d,
-                        label: Text(d.label),
-                      ),
-                    )
-                    .toList(),
-                selected: <Difficulty>{_selectedDifficulty},
-                onSelectionChanged: (selection) {
-                  if (selection.isNotEmpty) {
-                    setState(() => _selectedDifficulty = selection.first);
-                  }
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  return SegmentedButton<Difficulty>(
+                    showSelectedIcon: constraints.maxWidth >= 360,
+                    segments: Difficulty.values
+                        .map(
+                          (d) => ButtonSegment<Difficulty>(
+                            value: d,
+                            label: Text(
+                              d.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    selected: <Difficulty>{_selectedDifficulty},
+                    onSelectionChanged: (selection) {
+                      if (selection.isNotEmpty) {
+                        setState(() => _selectedDifficulty = selection.first);
+                      }
+                    },
+                  );
                 },
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 key: const ValueKey<String>('language_dropdown'),
                 initialValue: _selectedLanguage,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Language Used'),
                 items: <String>[..._languageOptions, _customOption]
                     .map(
@@ -354,42 +366,56 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                 ),
               ],
               const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey<String>('time_minutes_field'),
-                      controller: _timeController,
-                      keyboardType: TextInputType.number,
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final timeField = TextFormField(
+                    key: const ValueKey<String>('time_minutes_field'),
+                    controller: _timeController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Time (minutes)',
+                      hintText: 'Optional',
+                    ),
+                    validator: CodeLogValidators.optionalPositiveMinutes,
+                  );
+                  final dateField = InkWell(
+                    key: const ValueKey<String>('date_picker_field'),
+                    onTap: _pickDate,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InputDecorator(
                       decoration: const InputDecoration(
-                        labelText: 'Time (minutes)',
-                        hintText: 'Optional',
+                        labelText: 'Date Solved',
+                        suffixIcon: Icon(Icons.calendar_today_rounded, size: 18),
                       ),
-                      validator: CodeLogValidators.optionalPositiveMinutes,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: InkWell(
-                      key: const ValueKey<String>('date_picker_field'),
-                      onTap: _pickDate,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InputDecorator(
-                        decoration: const InputDecoration(
-                          labelText: 'Date Solved',
-                          suffixIcon: Icon(Icons.calendar_today_rounded, size: 18),
-                        ),
-                        child: Text(
-                          DateFormatters.formatShortDate(_solvedDate),
-                          style: const TextStyle(
-                            color: CodeLogColors.textPrimary,
-                          ),
+                      child: Text(
+                        DateFormatters.formatShortDate(_solvedDate),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: CodeLogColors.textPrimary,
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  );
+                  if (constraints.maxWidth < 340) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        timeField,
+                        const SizedBox(height: 16),
+                        dateField,
+                      ],
+                    );
+                  }
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(child: timeField),
+                      const SizedBox(width: 12),
+                      Expanded(child: dateField),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 8),
               Wrap(

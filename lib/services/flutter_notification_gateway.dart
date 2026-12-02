@@ -22,6 +22,7 @@ class FlutterNotificationGateway implements NotificationGateway {
   Future<void> initialize() async {
     if (_initialized) return;
     tz_data.initializeTimeZones();
+    _configureLocalTimezone();
 
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const darwinSettings = DarwinInitializationSettings(
@@ -37,6 +38,16 @@ class FlutterNotificationGateway implements NotificationGateway {
 
     await _plugin.initialize(settings);
     _initialized = true;
+  }
+
+  void _configureLocalTimezone() {
+    final localOffsetMs = DateTime.now().timeZoneOffset.inMilliseconds;
+    for (final location in tz.timeZoneDatabase.locations.values) {
+      if (location.currentTimeZone.offset == localOffsetMs) {
+        tz.setLocalLocation(location);
+        return;
+      }
+    }
   }
 
   @override

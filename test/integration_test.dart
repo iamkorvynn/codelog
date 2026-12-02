@@ -11,7 +11,7 @@ void main() {
   Future<({CodeLogController controller, FakeNotificationGateway gateway})>
       createAppHarness() async {
     final db = DatabaseHelper(
-      databaseFactory: databaseFactoryFfi,
+      databaseFactory: databaseFactoryFfiNoIsolate,
       databasePath: inMemoryDatabasePath,
     );
     final gateway = FakeNotificationGateway();
@@ -54,7 +54,7 @@ void main() {
       await tester.pump();
       await tester.tap(saveBtn);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 400));
 
       // Dashboard updated
       expect(find.text('1 / 2'), findsOneWidget);
@@ -105,7 +105,10 @@ void main() {
 
       await tester.tap(find.text('Topics'));
       await tester.pump();
-      await tester.tap(find.text('Graphs').first);
+      final graphsFinder = find.text('Graphs').first;
+      await tester.ensureVisible(graphsFinder);
+      await tester.pump();
+      await tester.tap(graphsFinder);
       await tester.pump();
 
       expect(find.text('Topic: Graphs'), findsOneWidget);

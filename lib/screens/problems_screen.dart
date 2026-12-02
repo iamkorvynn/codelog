@@ -94,6 +94,7 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                       DropdownButtonFormField<String?>(
                         key: const ValueKey<String>('filter_topic_dropdown'),
                         initialValue: topic,
+                        isExpanded: true,
                         decoration: const InputDecoration(labelText: 'Topic'),
                         items: <DropdownMenuItem<String?>>[
                           const DropdownMenuItem<String?>(
@@ -115,6 +116,7 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                           'filter_difficulty_dropdown',
                         ),
                         initialValue: difficulty,
+                        isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Difficulty',
                         ),
@@ -137,6 +139,7 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                       DropdownButtonFormField<String?>(
                         key: const ValueKey<String>('filter_platform_dropdown'),
                         initialValue: platform,
+                        isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Platform',
                         ),
@@ -158,6 +161,7 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                       DropdownButtonFormField<String?>(
                         key: const ValueKey<String>('filter_language_dropdown'),
                         initialValue: language,
+                        isExpanded: true,
                         decoration: const InputDecoration(
                           labelText: 'Language',
                         ),

@@ -11,7 +11,7 @@ void main() {
 
   Future<CodeLogController> createController() async {
     final db = DatabaseHelper(
-      databaseFactory: databaseFactoryFfi,
+      databaseFactory: databaseFactoryFfiNoIsolate,
       databasePath: inMemoryDatabasePath,
     );
     final controller = CodeLogController(
@@ -93,7 +93,10 @@ void main() {
       expect(find.text('Two Sum'), findsOneWidget);
       expect(find.text('Valid Anagram'), findsOneWidget);
 
-      await tester.tap(find.text('View all'));
+      final viewAllFinder = find.text('View all');
+      await tester.ensureVisible(viewAllFinder);
+      await tester.pump();
+      await tester.tap(viewAllFinder);
       await tester.pump();
       expect(viewedAll, isTrue);
     });
