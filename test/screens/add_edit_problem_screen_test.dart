@@ -158,5 +158,31 @@ void main() {
       expect(updated.topic, 'Grid DP');
       expect(updated.language, 'Zig');
     });
+
+    testWidgets('opens date picker dialog and confirms date selection', (
+      tester,
+    ) async {
+      final controller = await createController();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: AddEditProblemScreen(controller: controller),
+        ),
+      );
+      await tester.pump();
+
+      final dateField = find.byKey(const ValueKey<String>('date_picker_field'));
+      await tester.ensureVisible(dateField);
+      await tester.pump();
+      await tester.tap(dateField);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(find.byType(DatePickerDialog), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+    });
   });
 }
