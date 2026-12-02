@@ -95,6 +95,18 @@ void main() {
 
       expect(controller.customTopics.map((t) => t.name), <String>['Trie']);
       expect(find.text('All Topics (16)'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Delete Custom Topic'), findsOneWidget);
+
+      await tester.tap(find.text('Delete'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(controller.customTopics, isEmpty);
+      expect(find.text('All Topics (15)'), findsOneWidget);
     });
   });
 }
