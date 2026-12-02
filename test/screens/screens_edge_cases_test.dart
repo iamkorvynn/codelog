@@ -1,0 +1,191 @@
+import 'package:codelog/models/models.dart';
+import 'package:codelog/screens/screens.dart';
+import 'package:codelog/services/services.dart';
+import 'package:codelog/theme/codelog_theme.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  sqfliteFfiInit();
+
+  Future<({CodeLogController controller, FakeNotificationGateway gateway})>
+      createHarness() async {
+    final db = DatabaseHelper(
+      databaseFactory: databaseFactoryFfi,
+      databasePath: inMemoryDatabasePath,
+    );
+    final gateway = FakeNotificationGateway();
+    final controller = CodeLogController(
+      problemRepository: ProblemRepository(db),
+      topicRepository: TopicRepository(db),
+      settingsRepository: SettingsRepository(db),
+      reminderService: ReminderService(gateway),
+      nowProvider: () => DateTime(2026, 12, 2, 12, 0),
+    );
+    await controller.initialize();
+    addTearDown(db.close);
+    return (controller: controller, gateway: gateway);
+  }
+
+  group('AddEditProblemScreen edge cases', () {
+    testWidgets('pre-selects initialTopic and supports custom topic dropdown', (
+      tester,
+    ) async {
+      final harness = await createHarness();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: AddEditProblemScreen(
+            controller: harness.controller,
+            initialTopic: 'Graphs',
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Graphs'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('problem_title_field')),
+        'Shortest Path',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('time_minutes_field')),
+        '22',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('notes_field')),
+        'Dijkstra with priority queue',
+      );
+
+      final saveBtn = find.byKey(const ValueKey<String>('save_problem_button'));
+      await tester.ensureVisible(saveBtn);
+      await tester.pump();
+      await tester.tap(saveBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final saved = harness.controller.allProblems.single;
+      expect(saved.topic, 'Graphs');
+      expect(saved.timeMinutes, 22);
+      expect(saved.notes, 'Dijkstra with priority queue');
+    });
+
+    testWidgets('creates custom platform, custom topic, and custom language via dropdowns', (
+      tester,
+    ) async {
+      final harness = await createHarness();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: AddEditProblemScreen(controller: harness.controller),
+        ),
+      );
+      await tester.pump();
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('problem_title_field')),
+        'Custom Problem',
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('platform_dropdown')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.text('Custom').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('custom_platform_field')),
+        'AtCoder',
+      );
+
+      await tester.tap(find.byKey(const ValueKey<String>('topic_dropdown')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.text('Custom').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('custom_topic_field')),
+        'Fenwick Tree',
+      );
+
+      final langDropdown = find.byKey(
+        const ValueKey<String>('language_dropdown'),
+      );
+      await tester.ensureVisible(langDropdown);
+      await tester.pump();
+      await tester.tap(langDropdown);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.tap(find.text('Custom').last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('custom_language_field')),
+        'Zig',
+      );
+
+      final saveBtn = find.byKey(const ValueKey<String>('save_problem_button'));
+      await tester.ensureVisible(saveBtn);
+      await tester.pump();
+      await tester.tap(saveBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final saved = harness.controller.allProblems.single;
+      expect(saved.platform, 'AtCoder');
+      expect(saved.topic, 'Fenwick Tree');
+      expect(saved.language, 'Zig');
+    });
+
+    testWidgets('Yesterday shortcut shifts solved date back one calendar day', (
+      tester,
+    ) async {
+      final harness = await createHarness();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: AddEditProblemScreen(controller: harness.controller),
+        ),
+      );
+      await tester.pump();
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('problem_title_field')),
+        'Yesterday Problem',
+      );
+
+      final yesterdayChip = find.byKey(
+        const ValueKey<String>('quick_date_yesterday'),
+      );
+      await tester.ensureVisible(yesterdayChip);
+      await tester.pump();
+      await tester.tap(yesterdayChip);
+      await tester.pump();
+
+      final saveBtn = find.byKey(const ValueKey<String>('save_problem_button'));
+      await tester.ensureVisible(saveBtn);
+      await tester.pump();
+      await tester.tap(saveBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final saved = harness.controller.allProblems.single;
+      final now = DateTime.now();
+      final yesterday = DateTime(now.year, now.month, now.day - 1);
+      expect(saved.solvedAt.year, yesterday.year);
+      expect(saved.solvedAt.month, yesterday.month);
+      expect(saved.solvedAt.day, yesterday.day);
+    });
+  });
+}
