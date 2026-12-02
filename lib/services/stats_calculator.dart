@@ -65,10 +65,18 @@ abstract final class StatsCalculator {
 
     var totalMinutes = 0;
     var timedProblemCount = 0;
+    final languageCounts = <String, int>{};
+    final languageDisplay = <String, String>{};
     for (final p in list) {
       if (p.timeMinutes > 0) {
         totalMinutes += p.timeMinutes;
         timedProblemCount++;
+      }
+      final lang = p.language.trim();
+      if (lang.isNotEmpty) {
+        final key = lang.toLowerCase();
+        languageDisplay.putIfAbsent(key, () => lang);
+        languageCounts[key] = (languageCounts[key] ?? 0) + 1;
       }
     }
     final avgMinutes =
@@ -85,9 +93,38 @@ abstract final class StatsCalculator {
       totalMinutes: totalMinutes,
       timedProblemCount: timedProblemCount,
       averageMinutesPerProblem: avgMinutes,
-      mostUsedLanguage: null,
-      bestDay: null,
+      mostUsedLanguage: _resolveMostUsedLanguage(
+        languageCounts,
+        languageDisplay,
+      ),
+      bestDay: _resolveBestDay(byDay),
     );
+  }
+
+  static String? _resolveMostUsedLanguage(
+    Map<String, int> counts,
+    Map<String, String> display,
+  ) {
+    if (counts.isEmpty) return null;
+    final entries = counts.entries.toList()
+      ..sort((a, b) {
+        final byCount = b.value.compareTo(a.value);
+        if (byCount != 0) return byCount;
+        return a.key.compareTo(b.key);
+      });
+    return display[entries.first.key];
+  }
+
+  static DailyCount? _resolveBestDay(Map<DateTime, int> byDay) {
+    if (byDay.isEmpty) return null;
+    final entries = byDay.entries.toList()
+      ..sort((a, b) {
+        final byCount = b.value.compareTo(a.value);
+        if (byCount != 0) return byCount;
+        return b.key.compareTo(a.key);
+      });
+    final best = entries.first;
+    return DailyCount(day: best.key, count: best.value);
   }
 
   static List<DailyCount> _emptySeries(DateTime anchor, int days) {
