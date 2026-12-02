@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../constants/languages.dart';
 import '../constants/platforms.dart';
 import '../constants/topics.dart';
 import '../models/app_settings.dart';
@@ -139,32 +140,48 @@ class CodeLogController extends ChangeNotifier {
   }
 
   Future<Problem> addProblem(Problem problem) async {
-    final cleanedTopic = TextNormalizer.collapseWhitespace(problem.topic);
-    if (!BuiltInTopics.isBuiltIn(cleanedTopic)) {
+    final normalized = _normalizeProblemFields(problem);
+    if (!BuiltInTopics.isBuiltIn(normalized.topic)) {
       await _topicRepository.addCustomTopic(
-        cleanedTopic,
+        normalized.topic,
         createdAt: _nowProvider(),
       );
     }
-    final inserted = await _problemRepository.insert(
-      problem.copyWith(topic: cleanedTopic),
-    );
+    final inserted = await _problemRepository.insert(normalized);
     await _reloadFromStorage();
     notifyListeners();
     return inserted;
   }
 
   Future<void> updateProblem(Problem problem) async {
-    final cleanedTopic = TextNormalizer.collapseWhitespace(problem.topic);
-    if (!BuiltInTopics.isBuiltIn(cleanedTopic)) {
+    final normalized = _normalizeProblemFields(problem);
+    if (!BuiltInTopics.isBuiltIn(normalized.topic)) {
       await _topicRepository.addCustomTopic(
-        cleanedTopic,
+        normalized.topic,
         createdAt: _nowProvider(),
       );
     }
-    await _problemRepository.update(problem.copyWith(topic: cleanedTopic));
+    await _problemRepository.update(normalized);
     await _reloadFromStorage();
     notifyListeners();
+  }
+
+  Problem _normalizeProblemFields(Problem problem) {
+    final topic = BuiltInTopics.canonicalize(
+      TextNormalizer.collapseWhitespace(problem.topic),
+    );
+    final platform = BuiltInPlatforms.canonicalize(
+      TextNormalizer.collapseWhitespace(problem.platform),
+    );
+    final language = CommonLanguages.canonicalize(
+      TextNormalizer.collapseWhitespace(problem.language),
+    );
+    return problem.copyWith(
+      title: TextNormalizer.collapseWhitespace(problem.title),
+      topic: topic,
+      platform: platform,
+      language: language,
+    );
   }
 
   Future<void> deleteProblem(int id) async {
