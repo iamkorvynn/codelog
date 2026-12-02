@@ -74,4 +74,33 @@ void main() {
       expect(DurationFormatter.formatAverageMinutes(-2.0), '—');
     });
   });
+
+  group('CodeLogValidators boundary cases', () {
+    test('accepts problem title of length 1 and 160', () {
+      expect(CodeLogValidators.problemTitle('A'), isNull);
+      expect(CodeLogValidators.problemTitle('x' * 160), isNull);
+      expect(CodeLogValidators.problemTitle('x' * 161), isNotNull);
+    });
+
+    test('accepts custom topic of length 1 and 48', () {
+      expect(CodeLogValidators.customTopicName('DP'), isNull);
+      expect(CodeLogValidators.customTopicName('t' * 48), isNull);
+      expect(CodeLogValidators.customTopicName('t' * 49), isNotNull);
+    });
+
+    test('optionalPositiveMinutes rejects decimals and accepts 1 and 1440', () {
+      expect(CodeLogValidators.optionalPositiveMinutes('12.5'), isNotNull);
+      expect(CodeLogValidators.optionalPositiveMinutes('1'), isNull);
+      expect(CodeLogValidators.optionalPositiveMinutes('1440'), isNull);
+      expect(CodeLogValidators.optionalPositiveMinutes('1441'), isNotNull);
+    });
+
+    test('dailyGoal accepts 1 and 50 and rejects 0, -1, 51', () {
+      expect(CodeLogValidators.dailyGoal('1'), isNull);
+      expect(CodeLogValidators.dailyGoal('50'), isNull);
+      expect(CodeLogValidators.dailyGoal('0'), isNotNull);
+      expect(CodeLogValidators.dailyGoal('-1'), isNotNull);
+      expect(CodeLogValidators.dailyGoal('51'), isNotNull);
+    });
+  });
 }
