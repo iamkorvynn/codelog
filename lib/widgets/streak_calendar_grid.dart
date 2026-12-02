@@ -24,6 +24,25 @@ class StreakCalendarGrid extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
+        if (days.length >= 7) ...<Widget>[
+          Row(
+            children: List<Widget>.generate(7, (col) {
+              final label = DateFormatters.formatWeekdayShort(days[col].day)
+                  .substring(0, 1);
+              return Expanded(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: CodeLogTextStyles.mutedCaption.copyWith(
+                    fontSize: 10,
+                    color: CodeLogColors.textMuted,
+                  ),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 6),
+        ],
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
