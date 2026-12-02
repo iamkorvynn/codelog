@@ -45,10 +45,12 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
     final platforms = widget.controller.availablePlatforms;
     final languages = widget.controller.availableLanguages;
 
-    String? topic = current.topic;
+    String? topic = topics.contains(current.topic) ? current.topic : null;
     Difficulty? difficulty = current.difficulty;
-    String? platform = current.platform;
-    String? language = current.language;
+    String? platform =
+        platforms.contains(current.platform) ? current.platform : null;
+    String? language =
+        languages.contains(current.language) ? current.language : null;
 
     await showModalBottomSheet<void>(
       context: context,
