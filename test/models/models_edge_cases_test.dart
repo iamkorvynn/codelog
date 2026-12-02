@@ -66,4 +66,55 @@ void main() {
       expect(base.copyWith(notes: 'new').notes, 'new');
     });
   });
+
+  group('ProblemFilter & AppSettings edge cases', () {
+    test('hasActiveFilters detects whitespace-only query as inactive', () {
+      const f = ProblemFilter(searchQuery: '   ');
+      expect(f.hasActiveFilters, isFalse);
+      expect(f.activeFilterCount, 0);
+    });
+
+    test('hasActiveFilters detects each single filter field independently', () {
+      expect(const ProblemFilter(searchQuery: 'a').hasActiveFilters, isTrue);
+      expect(const ProblemFilter(topic: 'Trees').hasActiveFilters, isTrue);
+      expect(
+        const ProblemFilter(difficulty: Difficulty.hard).hasActiveFilters,
+        isTrue,
+      );
+      expect(
+        const ProblemFilter(platform: 'Codeforces').hasActiveFilters,
+        isTrue,
+      );
+      expect(const ProblemFilter(language: 'Rust').hasActiveFilters, isTrue);
+    });
+
+    test('activeFilterCount ignores blank topic/platform/language strings', () {
+      const f = ProblemFilter(
+        topic: '  ',
+        platform: '',
+        language: '   ',
+      );
+      expect(f.activeFilterCount, 0);
+      expect(f.hasActiveFilters, isFalse);
+    });
+
+    test('AppSettings accepts boundary values 1, 50, 00:00, and 23:59', () {
+      const min = AppSettings(
+        dailyGoal: 1,
+        reminderEnabled: true,
+        reminderHour: 0,
+        reminderMinute: 0,
+      );
+      const max = AppSettings(
+        dailyGoal: 50,
+        reminderEnabled: false,
+        reminderHour: 23,
+        reminderMinute: 59,
+      );
+
+      expect(min.formattedReminderTime, '00:00');
+      expect(max.formattedReminderTime, '23:59');
+      expect(min, isNot(equals(max)));
+    });
+  });
 }
