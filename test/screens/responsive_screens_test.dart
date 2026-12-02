@@ -73,5 +73,34 @@ void main() {
       expect(find.text('Trapping Rain Water'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('TopicsScreen and StatsScreen render cleanly at 320x640', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final controller = await createPopulatedController();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: TopicsScreen(controller: controller)),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Two Pointers'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: StatsScreen(controller: controller)),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('45.0m'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }
