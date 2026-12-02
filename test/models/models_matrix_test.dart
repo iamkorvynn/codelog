@@ -91,4 +91,24 @@ void main() {
       });
     }
   });
+
+  group('Problem UTC epoch millis month coverage', () {
+    for (final month in <int>[1, 2, 4, 6, 9, 12]) {
+      test('preserves UTC epoch millis for month=$month', () {
+        final dt = DateTime.utc(2026, month, 15, 23, 55);
+        final p = Problem(
+          title: 'Month $month',
+          platform: 'LeetCode',
+          topic: 'Math',
+          difficulty: Difficulty.easy,
+          language: 'Python',
+          timeMinutes: 0,
+          solvedAt: dt.toLocal(),
+        );
+        final map = p.toMap();
+        expect(map['solved_at'], dt.millisecondsSinceEpoch);
+        expect(Problem.fromMap(map).solvedAt.toUtc(), dt);
+      });
+    }
+  });
 }
