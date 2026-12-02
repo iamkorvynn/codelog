@@ -142,5 +142,46 @@ void main() {
       expect(find.text('Log Problem'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('end-to-end edit and delete from Dashboard updates goal and stats', (
+      tester,
+    ) async {
+      final controller = await createPopulatedController();
+
+      await tester.pumpWidget(CodeLogApp(controller: controller));
+      await tester.pump();
+
+      expect(find.text('1 / 2'), findsOneWidget);
+      await tester.tap(find.text('Trapping Rain Water'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('problem_title_field')),
+        'Trapping Rain Water II',
+      );
+      final saveBtn = find.byKey(const ValueKey<String>('save_problem_button'));
+      await tester.ensureVisible(saveBtn);
+      await tester.pump();
+      await tester.tap(saveBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(find.text('Trapping Rain Water II'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.text('Delete'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(controller.allProblems, isEmpty);
+      expect(find.text('0 / 2'), findsOneWidget);
+    });
   });
 }
