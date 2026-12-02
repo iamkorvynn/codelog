@@ -159,5 +159,35 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    for (final mins in <int>[0, 12, 60, 125]) {
+      testWidgets('ProblemListTile renders ${mins}m time state cleanly', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CodeLogTheme.dark(),
+            home: Scaffold(
+              body: SizedBox(
+                width: 320,
+                child: ProblemListTile(
+                  problem: Problem(
+                    title: 'Timed Check $mins',
+                    platform: 'LeetCode',
+                    topic: 'Arrays',
+                    difficulty: Difficulty.medium,
+                    language: 'Python',
+                    timeMinutes: mins,
+                    solvedAt: DateTime(2026, 12, 2),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.text('Timed Check $mins'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }
