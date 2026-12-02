@@ -21,4 +21,12 @@ abstract final class CommonLanguages {
     ...presets,
     customOption,
   ];
+
+  static String canonicalize(String language) {
+    final normalized = language.trim().toLowerCase();
+    for (final preset in presets) {
+      if (preset.toLowerCase() == normalized) return preset;
+    }
+    return language.trim();
+  }
 }
