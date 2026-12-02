@@ -97,5 +97,66 @@ void main() {
       expect(controller.allProblems.first.title, 'Valid Palindrome');
       expect(controller.allProblems.first.timeMinutes, 0);
     });
+
+    testWidgets('edits an existing problem with custom platform, topic, and language', (
+      tester,
+    ) async {
+      final controller = await createController();
+      final existing = await controller.addProblem(
+        Problem(
+          title: 'Grid Paths',
+          platform: 'AtCoder',
+          topic: 'Grid DP',
+          difficulty: Difficulty.medium,
+          language: 'Zig',
+          timeMinutes: 35,
+          solvedAt: DateTime(2026, 12, 2, 10, 0),
+          notes: 'Initial note',
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: AddEditProblemScreen(
+            controller: controller,
+            existingProblem: existing,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Edit Problem'), findsOneWidget);
+      expect(find.text('AtCoder'), findsOneWidget);
+      expect(find.text('Grid DP'), findsOneWidget);
+      expect(find.text('Zig'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('problem_title_field')),
+        'Grid Paths II',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('time_minutes_field')),
+        '42',
+      );
+
+      await tester.tap(find.text('Hard'));
+      await tester.pump();
+
+      final saveBtn = find.byKey(const ValueKey<String>('save_problem_button'));
+      await tester.ensureVisible(saveBtn);
+      await tester.pump();
+      await tester.tap(saveBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final updated = controller.allProblems.first;
+      expect(updated.title, 'Grid Paths II');
+      expect(updated.difficulty, Difficulty.hard);
+      expect(updated.timeMinutes, 42);
+      expect(updated.platform, 'AtCoder');
+      expect(updated.topic, 'Grid DP');
+      expect(updated.language, 'Zig');
+    });
   });
 }
