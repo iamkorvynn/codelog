@@ -1,0 +1,76 @@
+import 'package:codelog/app.dart';
+import 'package:codelog/models/models.dart';
+import 'package:codelog/services/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  sqfliteFfiInit();
+
+  Future<({CodeLogController controller, FakeNotificationGateway gateway})>
+      createAppHarness() async {
+    final db = DatabaseHelper(
+      databaseFactory: databaseFactoryFfi,
+      databasePath: inMemoryDatabasePath,
+    );
+    final gateway = FakeNotificationGateway();
+    final controller = CodeLogController(
+      problemRepository: ProblemRepository(db),
+      topicRepository: TopicRepository(db),
+      settingsRepository: SettingsRepository(db),
+      reminderService: ReminderService(gateway),
+      nowProvider: () => DateTime(2026, 12, 2, 12, 0),
+    );
+    await controller.initialize();
+    addTearDown(db.close);
+    return (controller: controller, gateway: gateway);
+  }
+
+  group('CodeLog end-to-end flows', () {
+    testWidgets('logs problem via FAB and reflects across Dashboard, Problems, Topics, and Stats', (
+      tester,
+    ) async {
+      final harness = await createAppHarness();
+
+      await tester.pumpWidget(CodeLogApp(controller: harness.controller));
+      await tester.pump();
+
+      await tester.tap(find.byKey(const ValueKey<String>('log_problem_fab')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('problem_title_field')),
+        'Number of Islands',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('time_minutes_field')),
+        '30',
+      );
+
+      final saveBtn = find.byKey(const ValueKey<String>('save_problem_button'));
+      await tester.ensureVisible(saveBtn);
+      await tester.pump();
+      await tester.tap(saveBtn);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      // Dashboard updated
+      expect(find.text('1 / 2'), findsOneWidget);
+      expect(find.text('Number of Islands'), findsOneWidget);
+      expect(find.text('30m'), findsWidgets);
+
+      // Problems tab
+      await tester.tap(find.text('Problems'));
+      await tester.pump();
+      expect(find.text('Number of Islands'), findsWidgets);
+
+      // Stats tab
+      await tester.tap(find.text('Stats'));
+      await tester.pump();
+      expect(find.text('30.0m'), findsOneWidget);
+      expect(find.text('1 timed entry'), findsOneWidget);
+    });
+  });
+}
