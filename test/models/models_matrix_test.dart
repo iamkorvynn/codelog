@@ -56,4 +56,39 @@ void main() {
       }
     }
   });
+
+  group('ProblemFilter activeFilterCount matrix', () {
+    final cases = <(ProblemFilter, int)>[
+      (const ProblemFilter(), 0),
+      (const ProblemFilter(topic: 'Arrays'), 1),
+      (const ProblemFilter(difficulty: Difficulty.easy), 1),
+      (const ProblemFilter(platform: 'LeetCode'), 1),
+      (const ProblemFilter(language: 'Python'), 1),
+      (const ProblemFilter(topic: 'Arrays', platform: 'LeetCode'), 2),
+      (
+        const ProblemFilter(
+          topic: 'Arrays',
+          difficulty: Difficulty.medium,
+          language: 'C++',
+        ),
+        3,
+      ),
+      (
+        const ProblemFilter(
+          topic: 'Graphs',
+          difficulty: Difficulty.hard,
+          platform: 'Codeforces',
+          language: 'Rust',
+        ),
+        4,
+      ),
+    ];
+    for (var i = 0; i < cases.length; i++) {
+      final (filter, expectedCount) = cases[i];
+      test('filter case #$i reports activeFilterCount=$expectedCount', () {
+        expect(filter.activeFilterCount, expectedCount);
+        expect(filter.hasActiveFilters, expectedCount > 0);
+      });
+    }
+  });
 }
