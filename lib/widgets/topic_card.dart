@@ -14,11 +14,13 @@ class TopicCard extends StatelessWidget {
     required this.summary,
     this.onTap,
     this.onPractice,
+    this.onDelete,
   });
 
   final TopicSummary summary;
   final VoidCallback? onTap;
   final VoidCallback? onPractice;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +123,21 @@ class TopicCard extends StatelessWidget {
                       color: CodeLogColors.textSecondary,
                     ),
                   ),
+                  if (onDelete != null && summary.isCustom) ...<Widget>[
+                    const SizedBox(width: 8),
+                    IconButton(
+                      onPressed: onDelete,
+                      tooltip: 'Delete custom topic ${summary.name}',
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        size: 18,
+                        color: CodeLogColors.textSecondary,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
                   if (onPractice != null) ...<Widget>[
                     const SizedBox(width: 8),
                     IconButton(
