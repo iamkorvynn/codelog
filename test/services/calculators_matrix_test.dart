@@ -130,4 +130,32 @@ void main() {
       });
     }
   });
+
+  group('CodeLogController daily goal transition matrix', () {
+    for (var goal = 1; goal <= 5; goal++) {
+      test('reaches goal=$goal only after $goal solves on local today', () async {
+        final db = DatabaseHelper(
+          databaseFactory: databaseFactoryFfi,
+          databasePath: inMemoryDatabasePath,
+        );
+        final controller = CodeLogController(
+          problemRepository: ProblemRepository(db),
+          topicRepository: TopicRepository(db),
+          settingsRepository: SettingsRepository(db),
+          reminderService: ReminderService(FakeNotificationGateway()),
+          nowProvider: () => anchor,
+        );
+        await controller.initialize();
+        addTearDown(db.close);
+
+        await controller.updateDailyGoal(goal);
+        for (var i = 0; i < goal - 1; i++) {
+          await controller.addProblem(_prob(title: 'P$i', solvedAt: anchor));
+          expect(controller.dailyGoalProgress.isGoalReached, isFalse);
+        }
+        await controller.addProblem(_prob(title: 'Final', solvedAt: anchor));
+        expect(controller.dailyGoalProgress.isGoalReached, isTrue);
+      });
+    }
+  });
 }
