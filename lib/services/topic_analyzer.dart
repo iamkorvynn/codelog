@@ -68,6 +68,26 @@ abstract final class TopicAnalyzer {
         )
         .toList();
   }
+
+  /// Returns up to [limit] weakest topics (fewest solved, then lowest time).
+  /// Returns an empty list if [totalSolvedAcrossAll] is zero? No — if caller
+  /// wants recommendations even at 0 or only when problems exist, we provide
+  /// deterministic ordering and let UI decide whether to highlight when > 0.
+  static List<TopicSummary> weakestTopics(
+    List<TopicSummary> summaries, {
+    int limit = 3,
+  }) {
+    if (summaries.isEmpty || limit <= 0) return const <TopicSummary>[];
+    final sorted = summaries.toList()
+      ..sort((a, b) {
+        final byCount = a.totalSolved.compareTo(b.totalSolved);
+        if (byCount != 0) return byCount;
+        final byTime = a.totalMinutes.compareTo(b.totalMinutes);
+        if (byTime != 0) return byTime;
+        return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      });
+    return sorted.take(limit).toList();
+  }
 }
 
 class _TopicAccumulator {
