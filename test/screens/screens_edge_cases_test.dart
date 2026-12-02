@@ -188,4 +188,113 @@ void main() {
       expect(saved.solvedAt.day, yesterday.day);
     });
   });
+
+  group('ProblemsScreen & TopicsScreen edge cases', () {
+    testWidgets('ProblemsScreen displays filter chips, deletes chip, and sorts', (
+      tester,
+    ) async {
+      final harness = await createHarness();
+      await harness.controller.addProblem(
+        Problem(
+          title: 'Alpha',
+          platform: 'LeetCode',
+          topic: 'Arrays',
+          difficulty: Difficulty.easy,
+          language: 'Python',
+          timeMinutes: 30,
+          solvedAt: DateTime(2026, 12, 1),
+        ),
+      );
+      await harness.controller.addProblem(
+        Problem(
+          title: 'Beta',
+          platform: 'Codeforces',
+          topic: 'Graphs',
+          difficulty: Difficulty.hard,
+          language: 'C++',
+          timeMinutes: 10,
+          solvedAt: DateTime(2026, 12, 2),
+        ),
+      );
+
+      harness.controller.updateFilter(
+        const ProblemFilter(topic: 'NonexistentTopic'),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: ProblemsScreen(controller: harness.controller)),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('No matching problems'), findsOneWidget);
+      await tester.tap(find.text('Clear Filters'));
+      await tester.pump();
+
+      expect(find.text('Alpha'), findsOneWidget);
+      expect(find.text('Beta'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey<String>('sort_menu_button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.text('Shortest time'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(
+        harness.controller.filteredProblems.map((p) => p.title),
+        <String>['Beta', 'Alpha'],
+      );
+    });
+
+    testWidgets('TopicsScreen switches sort modes and warns on duplicate topic', (
+      tester,
+    ) async {
+      final harness = await createHarness();
+      await harness.controller.addProblem(
+        Problem(
+          title: 'Two Sum',
+          platform: 'LeetCode',
+          topic: 'Hashing',
+          difficulty: Difficulty.easy,
+          language: 'Python',
+          timeMinutes: 10,
+          solvedAt: DateTime(2026, 12, 2),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CodeLogTheme.dark(),
+          home: Scaffold(body: TopicsScreen(controller: harness.controller)),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('Most Solved'));
+      await tester.pump();
+      expect(find.text('Hashing'), findsOneWidget);
+
+      await tester.tap(find.text('Weakest'));
+      await tester.pump();
+      expect(find.text('Arrays'), findsOneWidget);
+
+      await tester.tap(find.text('+ Custom'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('new_custom_topic_field')),
+        'Arrays',
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('save_custom_topic_button')),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(find.text('Topic already exists.'), findsOneWidget);
+    });
+  });
 }
