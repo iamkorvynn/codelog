@@ -58,6 +58,21 @@ abstract final class StatsCalculator {
 
     final last7Days = _buildSeries(byDay, anchor, 7);
     final last30Days = _buildSeries(byDay, anchor, 30);
+    final solvedInLast30Days = last30Days.fold<int>(
+      0,
+      (sum, entry) => sum + entry.count,
+    );
+
+    var totalMinutes = 0;
+    var timedProblemCount = 0;
+    for (final p in list) {
+      if (p.timeMinutes > 0) {
+        totalMinutes += p.timeMinutes;
+        timedProblemCount++;
+      }
+    }
+    final avgMinutes =
+        timedProblemCount > 0 ? totalMinutes / timedProblemCount : null;
 
     return StatsSummary(
       totalSolved: list.length,
@@ -66,10 +81,10 @@ abstract final class StatsCalculator {
       byPlatform: _sortDescByCount(byPlatform),
       last7Days: last7Days,
       last30Days: last30Days,
-      averageProblemsPerDay30d: 0.0,
-      totalMinutes: 0,
-      timedProblemCount: 0,
-      averageMinutesPerProblem: null,
+      averageProblemsPerDay30d: solvedInLast30Days / 30.0,
+      totalMinutes: totalMinutes,
+      timedProblemCount: timedProblemCount,
+      averageMinutesPerProblem: avgMinutes,
       mostUsedLanguage: null,
       bestDay: null,
     );
