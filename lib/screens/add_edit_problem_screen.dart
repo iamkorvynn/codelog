@@ -6,6 +6,8 @@ import '../models/difficulty.dart';
 import '../models/problem.dart';
 import '../services/codelog_controller.dart';
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_text_styles.dart';
+import '../theme/semantic_colors.dart';
 import '../utils/date_formatters.dart';
 import '../utils/text_normalizer.dart';
 import '../utils/validators.dart';
@@ -207,9 +209,33 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final diffColor = SemanticColors.forDifficultyName(
+      _selectedDifficulty.label,
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.isEditing ? 'Edit Problem' : 'Log Problem'),
+        actions: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: CodeLogColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: CodeLogColors.border),
+              ),
+              child: Text(
+                widget.isEditing ? 'EDIT_MODE' : 'NEW_ENTRY',
+                style: CodeLogTextStyles.monoBadge.copyWith(
+                  fontSize: 10,
+                  color: CodeLogColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Form(
         key: _formKey,
@@ -222,13 +248,14 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                 key: const ValueKey<String>('problem_title_field'),
                 controller: _titleController,
                 textInputAction: TextInputAction.next,
+                style: CodeLogTextStyles.monoTitle,
                 decoration: const InputDecoration(
-                  labelText: 'Problem Title',
-                  hintText: 'e.g. Two Sum',
+                  labelText: 'Problem Title *',
+                  hintText: 'e.g. #322 Coin Change',
                 ),
                 validator: CodeLogValidators.problemTitle,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 key: const ValueKey<String>('platform_dropdown'),
                 initialValue: _selectedPlatform,
@@ -263,12 +290,15 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 key: const ValueKey<String>('topic_dropdown'),
                 initialValue: _selectedTopic,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Topic'),
+                decoration: const InputDecoration(
+                  labelText: 'Topic',
+                  helperText: 'Select primary pattern',
+                ),
                 items: <String>[..._topicOptions, _customOption]
                     .map(
                       (topic) => DropdownMenuItem<String>(
@@ -295,20 +325,26 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                   validator: CodeLogValidators.customTopicName,
                 ),
               ],
-              const SizedBox(height: 16),
-              const Text(
-                'Difficulty',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: CodeLogColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 14),
+              const _FieldLabel(label: 'Difficulty'),
+              const SizedBox(height: 6),
               LayoutBuilder(
                 builder: (context, constraints) {
                   return SegmentedButton<Difficulty>(
                     showSelectedIcon: constraints.maxWidth >= 360,
+                    style: SegmentedButton.styleFrom(
+                      selectedBackgroundColor: SemanticColors.subtleTint(
+                        diffColor,
+                        alpha: 0.18,
+                      ),
+                      selectedForegroundColor: diffColor,
+                      backgroundColor: CodeLogColors.surface,
+                      foregroundColor: CodeLogColors.textSecondary,
+                      side: const BorderSide(color: CodeLogColors.border),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
                     segments: Difficulty.values
                         .map(
                           (d) => ButtonSegment<Difficulty>(
@@ -317,6 +353,9 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                               d.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
+                              style: CodeLogTextStyles.monoBadge.copyWith(
+                                fontSize: 12,
+                              ),
                             ),
                           ),
                         )
@@ -330,7 +369,7 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                   );
                 },
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 key: const ValueKey<String>('language_dropdown'),
                 initialValue: _selectedLanguage,
@@ -365,33 +404,42 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final timeField = TextFormField(
                     key: const ValueKey<String>('time_minutes_field'),
                     controller: _timeController,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Time (minutes)',
-                      hintText: 'Optional',
+                    style: CodeLogTextStyles.monoTitle,
+                    decoration: InputDecoration(
+                      labelText: 'Time Taken',
+                      hintText: '25',
+                      suffixText: 'min',
+                      suffixStyle: CodeLogTextStyles.monoBadge.copyWith(
+                        color: CodeLogColors.textSecondary,
+                      ),
                     ),
                     validator: CodeLogValidators.optionalPositiveMinutes,
                   );
                   final dateField = InkWell(
                     key: const ValueKey<String>('date_picker_field'),
                     onTap: _pickDate,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(8),
                     child: InputDecorator(
                       decoration: const InputDecoration(
                         labelText: 'Date Solved',
-                        suffixIcon: Icon(Icons.calendar_today_rounded, size: 18),
+                        suffixIcon: Icon(
+                          Icons.calendar_today_rounded,
+                          size: 17,
+                        ),
                       ),
                       child: Text(
                         DateFormatters.formatShortDate(_solvedDate),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: CodeLogTextStyles.monoBadge.copyWith(
+                          fontSize: 13,
                           color: CodeLogColors.textPrimary,
                         ),
                       ),
@@ -402,7 +450,7 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
                         timeField,
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
                         dateField,
                       ],
                     );
@@ -448,33 +496,77 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                 ],
               ),
               const SizedBox(height: 16),
+              const _FieldLabel(
+                label: 'Approach & Complexity Notes',
+                trailing: 'Markdown / Mono',
+              ),
+              const SizedBox(height: 6),
               TextFormField(
                 key: const ValueKey<String>('notes_field'),
                 controller: _notesController,
                 minLines: 3,
                 maxLines: 6,
+                style: CodeLogTextStyles.monoCode,
                 decoration: const InputDecoration(
-                  labelText: 'Notes (Approach / Takeaways)',
-                  hintText: 'Optional intuition, complexity, or edge cases...',
-                  alignLabelWithHint: true,
+                  hintText: '// Intuition, complexity, edge cases...',
                 ),
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
                 key: const ValueKey<String>('save_problem_button'),
                 onPressed: _isSaving ? null : _save,
-                icon: const Icon(Icons.save_rounded),
+                icon: const Icon(Icons.check_circle_outline_rounded),
                 label: Text(
                   widget.isEditing ? 'Save Changes' : 'Save Problem',
                 ),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({
+    required this.label,
+    this.trailing,
+  });
+
+  final String label;
+  final String? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: CodeLogColors.textSecondary,
+          ),
+        ),
+        if (trailing != null) ...<Widget>[
+          const Spacer(),
+          Text(
+            trailing!,
+            style: CodeLogTextStyles.monoBadge.copyWith(
+              fontSize: 11,
+              fontWeight: FontWeight.w400,
+              color: CodeLogColors.textMuted,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
