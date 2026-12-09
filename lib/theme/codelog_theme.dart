@@ -33,25 +33,29 @@ abstract final class CodeLogTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: CodeLogColors.background,
       appBarTheme: const AppBarTheme(
-        backgroundColor: CodeLogColors.background,
+        backgroundColor: CodeLogColors.surface,
         foregroundColor: CodeLogColors.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
+        titleSpacing: 16,
+        shape: Border(
+          bottom: BorderSide(color: CodeLogColors.border),
+        ),
       ),
       cardTheme: CardThemeData(
         color: CodeLogColors.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           side: const BorderSide(color: CodeLogColors.border),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: CodeLogColors.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           side: const BorderSide(color: CodeLogColors.border),
         ),
       ),
@@ -62,32 +66,37 @@ abstract final class CodeLogTheme {
         labelStyle: const TextStyle(color: CodeLogColors.textSecondary),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
-          vertical: 14,
+          vertical: 12,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: CodeLogColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: CodeLogColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: CodeLogColors.accent, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: CodeLogColors.danger),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: CodeLogColors.surface,
-        indicatorColor: CodeLogColors.accent.withValues(alpha: 0.18),
+        height: 66,
+        indicatorColor: CodeLogColors.accent.withValues(alpha: 0.16),
+        indicatorShape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 12,
+            fontFamily: 'monospace',
+            fontSize: 11,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             color: selected
                 ? CodeLogColors.accent
@@ -97,6 +106,7 @@ abstract final class CodeLogTheme {
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
+            size: 20,
             color: selected
                 ? CodeLogColors.accent
                 : CodeLogColors.textSecondary,
@@ -107,19 +117,24 @@ abstract final class CodeLogTheme {
         color: CodeLogColors.border,
         thickness: 1,
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: CodeLogColors.accent,
         foregroundColor: CodeLogColors.onAccent,
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: CodeLogColors.surfaceElevated,
-        selectedColor: CodeLogColors.accent.withValues(alpha: 0.2),
+        selectedColor: CodeLogColors.accent.withValues(alpha: 0.18),
         side: const BorderSide(color: CodeLogColors.border),
         labelStyle: const TextStyle(
+          fontFamily: 'monospace',
           color: CodeLogColors.textPrimary,
           fontSize: 12,
         ),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
   }

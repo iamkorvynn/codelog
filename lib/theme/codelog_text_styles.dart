@@ -27,6 +27,22 @@ abstract final class CodeLogTextStyles {
     letterSpacing: 0.2,
   );
 
+  static const TextStyle monoTitle = TextStyle(
+    fontFamily: 'monospace',
+    fontWeight: FontWeight.w600,
+    fontSize: 14,
+    color: CodeLogColors.textPrimary,
+    letterSpacing: -0.2,
+  );
+
+  static const TextStyle monoCode = TextStyle(
+    fontFamily: 'monospace',
+    fontWeight: FontWeight.w400,
+    fontSize: 13,
+    color: CodeLogColors.textPrimary,
+    height: 1.5,
+  );
+
   static const TextStyle sectionTitle = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
