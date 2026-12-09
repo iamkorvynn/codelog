@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/problem_filter.dart';
 import '../services/codelog_controller.dart';
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_text_styles.dart';
 import 'add_edit_problem_screen.dart';
 import 'dashboard_screen.dart';
 import 'problems_screen.dart';
@@ -25,14 +26,6 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _selectedIndex = 0;
-
-  static const List<String> _titles = <String>[
-    'CodeLog',
-    'Problems',
-    'Topics',
-    'Stats',
-    'Settings',
-  ];
 
   void _goToTab(int index) {
     setState(() => _selectedIndex = index);
@@ -84,65 +77,125 @@ class _HomeShellState extends State<HomeShell> {
         ];
 
         final showFab = _selectedIndex == 0 || _selectedIndex == 1;
+        final streakDays = widget.controller.streakSummary.currentStreak;
 
         return Scaffold(
           appBar: AppBar(
             title: Row(
               children: <Widget>[
-                if (_selectedIndex == 0) ...<Widget>[
-                  const Icon(
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: CodeLogColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: CodeLogColors.border),
+                  ),
+                  child: const Icon(
                     Icons.terminal_rounded,
-                    size: 22,
+                    size: 18,
                     color: CodeLogColors.accent,
                   ),
-                  const SizedBox(width: 8),
-                ],
-                Text(_titles[_selectedIndex]),
+                ),
+                const SizedBox(width: 10),
+                const Text(
+                  'CodeLog',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                    letterSpacing: -0.3,
+                  ),
+                ),
               ],
             ),
+            actions: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(right: 14),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: CodeLogColors.surfaceElevated,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: CodeLogColors.border),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        Icons.local_fire_department_rounded,
+                        size: 15,
+                        color: streakDays > 0
+                            ? CodeLogColors.streakFlame
+                            : CodeLogColors.textMuted,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${streakDays}d',
+                        style: CodeLogTextStyles.monoBadge.copyWith(
+                          fontSize: 11,
+                          color: streakDays > 0
+                              ? CodeLogColors.textPrimary
+                              : CodeLogColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
           body: IndexedStack(
             index: _selectedIndex,
             children: pages,
           ),
           floatingActionButton: showFab
-              ? FloatingActionButton.extended(
+              ? FloatingActionButton(
                   key: const ValueKey<String>('log_problem_fab'),
                   onPressed: _openAddProblem,
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Log Problem'),
+                  tooltip: 'Log Problem',
+                  child: const Icon(Icons.add_rounded, size: 26),
                 )
               : null,
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: _goToTab,
-            destinations: const <NavigationDestination>[
-              NavigationDestination(
-                icon: Icon(Icons.dashboard_outlined),
-                selectedIcon: Icon(Icons.dashboard_rounded),
-                label: 'Dashboard',
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(
+              border: Border(
+                top: BorderSide(color: CodeLogColors.border),
               ),
-              NavigationDestination(
-                icon: Icon(Icons.list_alt_outlined),
-                selectedIcon: Icon(Icons.list_alt_rounded),
-                label: 'Problems',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.category_outlined),
-                selectedIcon: Icon(Icons.category_rounded),
-                label: 'Topics',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.bar_chart_outlined),
-                selectedIcon: Icon(Icons.bar_chart_rounded),
-                label: 'Stats',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings_rounded),
-                label: 'Settings',
-              ),
-            ],
+            ),
+            child: NavigationBar(
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: _goToTab,
+              destinations: const <NavigationDestination>[
+                NavigationDestination(
+                  icon: Icon(Icons.dashboard_outlined),
+                  selectedIcon: Icon(Icons.dashboard_rounded),
+                  label: 'Dashboard',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.code_rounded),
+                  selectedIcon: Icon(Icons.code_rounded),
+                  label: 'Problems',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.category_outlined),
+                  selectedIcon: Icon(Icons.category_rounded),
+                  label: 'Topics',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.bar_chart_outlined),
+                  selectedIcon: Icon(Icons.bar_chart_rounded),
+                  label: 'Stats',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.settings_outlined),
+                  selectedIcon: Icon(Icons.settings_rounded),
+                  label: 'Settings',
+                ),
+              ],
+            ),
           ),
         );
       },
