@@ -27,92 +27,79 @@ class ProblemListTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: <Widget>[
                   Expanded(
                     child: Text(
                       problem.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: CodeLogColors.textPrimary,
-                          ),
+                      style: CodeLogTextStyles.monoTitle,
                     ),
                   ),
                   const SizedBox(width: 8),
                   DifficultyBadge(difficulty: problem.difficulty, compact: true),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: <Widget>[
-                  PlatformBadge(platform: problem.platform, compact: true),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: CodeLogColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: CodeLogColors.border),
-                    ),
-                    child: Text(
-                      problem.topic,
-                      style: CodeLogTextStyles.mutedCaption.copyWith(
-                        fontSize: 11,
-                        color: CodeLogColors.textPrimary,
-                      ),
+                  const SizedBox(width: 8),
+                  Text(
+                    problem.hasTimeRecorded
+                        ? DurationFormatter.formatMinutes(problem.timeMinutes)
+                        : 'No time',
+                    style: CodeLogTextStyles.monoBadge.copyWith(
+                      fontSize: 11,
+                      color: problem.hasTimeRecorded
+                          ? CodeLogColors.textSecondary
+                          : CodeLogColors.textMuted,
                     ),
                   ),
-                  LanguageChip(language: problem.language),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 7),
               Row(
                 children: <Widget>[
-                  const Icon(
-                    Icons.calendar_today_rounded,
-                    size: 13,
-                    color: CodeLogColors.textSecondary,
+                  Expanded(
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: <Widget>[
+                        PlatformBadge(platform: problem.platform, compact: true),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: CodeLogColors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(5),
+                            border: Border.all(color: CodeLogColors.border),
+                          ),
+                          child: Text(
+                            problem.topic,
+                            style: CodeLogTextStyles.monoBadge.copyWith(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: CodeLogColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        LanguageChip(language: problem.language),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: 8),
                   Text(
                     DateFormatters.formatShortDate(problem.solvedAt),
-                    style: CodeLogTextStyles.mutedCaption.copyWith(fontSize: 11),
+                    style: CodeLogTextStyles.monoBadge.copyWith(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: CodeLogColors.textMuted,
+                    ),
                   ),
-                  const Spacer(),
-                  if (problem.hasTimeRecorded) ...<Widget>[
-                    const Icon(
-                      Icons.timer_outlined,
-                      size: 13,
-                      color: CodeLogColors.accent,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      DurationFormatter.formatMinutes(problem.timeMinutes),
-                      style: CodeLogTextStyles.monoBadge.copyWith(
-                        fontSize: 11,
-                        color: CodeLogColors.accent,
-                      ),
-                    ),
-                  ] else
-                    Text(
-                      'No time',
-                      style: CodeLogTextStyles.mutedCaption.copyWith(
-                        fontSize: 11,
-                        color: CodeLogColors.textMuted,
-                      ),
-                    ),
                 ],
               ),
             ],

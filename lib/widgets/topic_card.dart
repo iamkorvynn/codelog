@@ -12,12 +12,14 @@ class TopicCard extends StatelessWidget {
   const TopicCard({
     super.key,
     required this.summary,
+    this.isWeakestHighlight = false,
     this.onTap,
     this.onPractice,
     this.onDelete,
   });
 
   final TopicSummary summary;
+  final bool isWeakestHighlight;
   final VoidCallback? onTap;
   final VoidCallback? onPractice;
   final VoidCallback? onDelete;
@@ -26,6 +28,17 @@ class TopicCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       clipBehavior: Clip.antiAlias,
+      color: isWeakestHighlight
+          ? CodeLogColors.accent.withValues(alpha: 0.05)
+          : CodeLogColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: isWeakestHighlight
+              ? CodeLogColors.accent.withValues(alpha: 0.45)
+              : CodeLogColors.border,
+        ),
+      ),
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -34,34 +47,61 @@ class TopicCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Expanded(
-                    child: Row(
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: <Widget>[
-                        Flexible(
-                          child: Text(
-                            summary.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: CodeLogColors.textPrimary,
-                            ),
+                        Text(
+                          summary.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: CodeLogColors.textPrimary,
                           ),
                         ),
-                        if (summary.isCustom) ...<Widget>[
-                          const SizedBox(width: 6),
+                        if (isWeakestHighlight)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: SemanticColors.subtleTint(
+                                CodeLogColors.accent,
+                                alpha: 0.14,
+                              ),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: SemanticColors.subtleTint(
+                                  CodeLogColors.accent,
+                                  alpha: 0.35,
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              'Practice next',
+                              style: CodeLogTextStyles.monoBadge.copyWith(
+                                fontSize: 10,
+                                color: CodeLogColors.accent,
+                              ),
+                            ),
+                          ),
+                        if (summary.isCustom)
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 6,
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: SemanticColors.subtleTint(
-                                CodeLogColors.accent,
-                              ),
+                              color: CodeLogColors.surfaceElevated,
                               borderRadius: BorderRadius.circular(5),
+                              border: Border.all(color: CodeLogColors.border),
                             ),
                             child: Text(
                               'Custom',
@@ -71,19 +111,39 @@ class TopicCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ],
                       ],
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    LabelFormatter.countNoun(summary.totalSolved, 'solved',
-                        plural: 'solved'),
-                    style: CodeLogTextStyles.monoBadge.copyWith(
-                      color: summary.totalSolved > 0
-                          ? CodeLogColors.accent
-                          : CodeLogColors.textMuted,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(
+                        LabelFormatter.countNoun(summary.totalSolved, 'solved',
+                            plural: 'solved'),
+                        style: CodeLogTextStyles.monoBadge.copyWith(
+                          fontSize: 11,
+                          color: summary.totalSolved > 0
+                              ? CodeLogColors.textPrimary
+                              : CodeLogColors.textMuted,
+                        ),
+                      ),
+                      Text(
+                        ' · ',
+                        style: CodeLogTextStyles.monoBadge.copyWith(
+                          fontSize: 11,
+                          color: CodeLogColors.textMuted,
+                        ),
+                      ),
+                      Text(
+                        DurationFormatter.formatMinutes(summary.totalMinutes),
+                        style: CodeLogTextStyles.monoBadge.copyWith(
+                          fontSize: 11,
+                          color: CodeLogColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -110,21 +170,7 @@ class TopicCard extends StatelessWidget {
                     color: CodeLogColors.hard,
                   ),
                   const Spacer(),
-                  const Icon(
-                    Icons.timer_outlined,
-                    size: 13,
-                    color: CodeLogColors.textSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    DurationFormatter.formatMinutes(summary.totalMinutes),
-                    style: CodeLogTextStyles.monoBadge.copyWith(
-                      fontSize: 11,
-                      color: CodeLogColors.textSecondary,
-                    ),
-                  ),
                   if (onDelete != null && summary.isCustom) ...<Widget>[
-                    const SizedBox(width: 8),
                     IconButton(
                       onPressed: onDelete,
                       tooltip: 'Delete custom topic ${summary.name}',

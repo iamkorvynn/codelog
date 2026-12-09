@@ -4,138 +4,234 @@ import '../models/daily_goal_progress.dart';
 import '../theme/codelog_colors.dart';
 import '../theme/codelog_text_styles.dart';
 import '../theme/semantic_colors.dart';
+import '../utils/duration_formatter.dart';
 import '../utils/label_formatter.dart';
 
-/// Dashboard card showing today's solved count against the daily goal.
+/// Dashboard hero card showing today's circular goal ring, progress, and optional streak badge.
 class DailyGoalCard extends StatelessWidget {
   const DailyGoalCard({
     super.key,
     required this.progress,
     this.onTapSettings,
+    this.currentStreak,
+    this.longestStreak,
+    this.focusedMinutesToday,
   });
 
   final DailyGoalProgress progress;
   final VoidCallback? onTapSettings;
+  final int? currentStreak;
+  final int? longestStreak;
+  final int? focusedMinutesToday;
 
   @override
   Widget build(BuildContext context) {
     final reached = progress.isGoalReached;
-    final barColor =
+    final ringColor =
         reached ? CodeLogColors.goalReached : CodeLogColors.accent;
+    final pct = (progress.fraction * 100).round();
 
     return Card(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         side: BorderSide(
           color: reached
-              ? SemanticColors.subtleTint(CodeLogColors.goalReached, alpha: 0.55)
+              ? SemanticColors.subtleTint(CodeLogColors.goalReached, alpha: 0.5)
               : CodeLogColors.border,
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.all(14),
+        child: Row(
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                const Icon(
-                  Icons.flag_rounded,
-                  size: 18,
-                  color: CodeLogColors.accent,
-                ),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    "Today's Goal",
-                    style: CodeLogTextStyles.sectionTitle,
+            SizedBox(
+              width: 62,
+              height: 62,
+              child: Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  SizedBox(
+                    width: 62,
+                    height: 62,
+                    child: CircularProgressIndicator(
+                      value: progress.fraction,
+                      strokeWidth: 5.5,
+                      backgroundColor: CodeLogColors.surfaceElevated,
+                      valueColor: AlwaysStoppedAnimation<Color>(ringColor),
+                      strokeCap: StrokeCap.round,
+                    ),
                   ),
-                ),
-                if (reached)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
+                  Text(
+                    '$pct%',
+                    style: CodeLogTextStyles.monoBadge.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: ringColor,
                     ),
-                    decoration: BoxDecoration(
-                      color: SemanticColors.subtleTint(
-                        CodeLogColors.goalReached,
-                        alpha: 0.16,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      const Text(
+                        "Today's Goal",
+                        style: CodeLogTextStyles.sectionTitle,
                       ),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: SemanticColors.subtleTint(
-                          CodeLogColors.goalReached,
-                          alpha: 0.5,
-                        ),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        const Icon(
-                          Icons.check_circle_rounded,
-                          size: 14,
-                          color: CodeLogColors.goalReached,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          'Goal reached today',
-                          style: CodeLogTextStyles.monoBadge.copyWith(
-                            color: CodeLogColors.goalReached,
-                            fontSize: 11,
+                      if (reached)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: SemanticColors.subtleTint(
+                              CodeLogColors.goalReached,
+                              alpha: 0.14,
+                            ),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: SemanticColors.subtleTint(
+                                CodeLogColors.goalReached,
+                                alpha: 0.45,
+                              ),
+                            ),
+                          ),
+                          child: Text(
+                            'Goal reached today',
+                            style: CodeLogTextStyles.monoBadge.copyWith(
+                              color: CodeLogColors.goalReached,
+                              fontSize: 10,
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  )
-                else if (onTapSettings != null)
-                  IconButton(
-                    onPressed: onTapSettings,
-                    tooltip: 'Adjust daily goal',
-                    icon: const Icon(
-                      Icons.tune_rounded,
-                      size: 18,
-                      color: CodeLogColors.textSecondary,
-                    ),
-                    visualDensity: VisualDensity.compact,
+                    ],
                   ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: <Widget>[
-                Text(
-                  '${progress.solvedToday} / ${progress.goal}',
-                  style: CodeLogTextStyles.monoMetricLarge.copyWith(
-                    color: reached
-                        ? CodeLogColors.goalReached
-                        : CodeLogColors.textPrimary,
+                  const SizedBox(height: 4),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: <Widget>[
+                      Text(
+                        '${progress.solvedToday} / ${progress.goal}',
+                        style: CodeLogTextStyles.monoMetric.copyWith(
+                          color: reached
+                              ? CodeLogColors.goalReached
+                              : CodeLogColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'solved',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: CodeLogTextStyles.mutedCaption,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
+                  const SizedBox(height: 2),
+                  Text(
                     reached
                         ? 'Daily target complete'
                         : '${LabelFormatter.countNoun(progress.remaining, 'problem')} left today',
-                    style: CodeLogTextStyles.mutedCaption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: CodeLogTextStyles.mutedCaption.copyWith(fontSize: 11),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: progress.fraction,
-                minHeight: 8,
-                backgroundColor: CodeLogColors.surfaceElevated,
-                valueColor: AlwaysStoppedAnimation<Color>(barColor),
+                  if (focusedMinutesToday != null &&
+                      focusedMinutesToday! > 0) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(
+                      '${DurationFormatter.formatMinutes(focusedMinutesToday!)} focused today',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: CodeLogTextStyles.monoBadge.copyWith(
+                        fontSize: 11,
+                        color: CodeLogColors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
+            if (currentStreak != null || (!reached && onTapSettings != null))
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  if (currentStreak != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: SemanticColors.subtleTint(
+                          CodeLogColors.streakFlame,
+                          alpha: 0.14,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: SemanticColors.subtleTint(
+                            CodeLogColors.streakFlame,
+                            alpha: 0.35,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Icon(
+                            Icons.local_fire_department_rounded,
+                            size: 14,
+                            color: CodeLogColors.streakFlame,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${currentStreak}d',
+                            style: CodeLogTextStyles.monoBadge.copyWith(
+                              fontSize: 11,
+                              color: CodeLogColors.streakFlame,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  if (!reached && onTapSettings != null)
+                    IconButton(
+                      onPressed: onTapSettings,
+                      tooltip: 'Adjust daily goal',
+                      icon: const Icon(
+                        Icons.tune_rounded,
+                        size: 18,
+                        color: CodeLogColors.textSecondary,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    )
+                  else if (longestStreak != null) ...<Widget>[
+                    const SizedBox(height: 10),
+                    Text(
+                      'Best: ${longestStreak}d',
+                      style: CodeLogTextStyles.monoBadge.copyWith(
+                        fontSize: 10,
+                        color: CodeLogColors.textMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
           ],
         ),
       ),

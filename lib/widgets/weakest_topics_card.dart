@@ -34,7 +34,7 @@ class WeakestTopicsCard extends StatelessWidget {
             Row(
               children: <Widget>[
                 const Icon(
-                  Icons.track_changes_rounded,
+                  Icons.lightbulb_outline_rounded,
                   size: 18,
                   color: CodeLogColors.medium,
                 ),

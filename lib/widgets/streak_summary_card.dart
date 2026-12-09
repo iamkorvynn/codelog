@@ -28,7 +28,7 @@ class StreakSummaryCard extends StatelessWidget {
                 const Icon(
                   Icons.local_fire_department_rounded,
                   size: 18,
-                  color: CodeLogColors.accent,
+                  color: CodeLogColors.streakFlame,
                 ),
                 const SizedBox(width: 8),
                 const Expanded(
@@ -39,7 +39,11 @@ class StreakSummaryCard extends StatelessWidget {
                 ),
                 Text(
                   'Last 4 weeks',
-                  style: CodeLogTextStyles.mutedCaption.copyWith(fontSize: 11),
+                  style: CodeLogTextStyles.monoBadge.copyWith(
+                    fontSize: 11,
+                    color: CodeLogColors.textMuted,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),

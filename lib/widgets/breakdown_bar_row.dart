@@ -58,7 +58,7 @@ class BreakdownBarRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           child: LinearProgressIndicator(
             value: ratio,
-            minHeight: 7,
+            minHeight: 6,
             backgroundColor: CodeLogColors.surfaceElevated,
             valueColor: AlwaysStoppedAnimation<Color>(color),
           ),

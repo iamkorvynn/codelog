@@ -53,30 +53,33 @@ class DailyBarChart extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: <Widget>[
-                        if (!isCompact && item.count > 0)
+                        if (!isCompact)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
                             child: Text(
                               '${item.count}',
                               style: CodeLogTextStyles.monoBadge.copyWith(
                                 fontSize: 10,
-                                color: CodeLogColors.textSecondary,
+                                color: item.count > 0
+                                    ? CodeLogColors.textSecondary
+                                    : CodeLogColors.textMuted,
                               ),
                             ),
                           ),
                         Flexible(
                           child: FractionallySizedBox(
                             heightFactor: item.count == 0
-                                ? 0.06
-                                : ratio.clamp(0.12, 1.0),
+                                ? 0.05
+                                : ratio.clamp(0.14, 1.0),
                             alignment: Alignment.bottomCenter,
                             child: Container(
                               decoration: BoxDecoration(
                                 color: item.count == 0
                                     ? CodeLogColors.surfaceElevated
                                     : CodeLogColors.accent,
-                                borderRadius: BorderRadius.circular(
-                                  isCompact ? 2 : 5,
+                                borderRadius: BorderRadius.vertical(
+                                  top: Radius.circular(isCompact ? 2 : 5),
+                                  bottom: Radius.circular(isCompact ? 1 : 2),
                                 ),
                               ),
                             ),
