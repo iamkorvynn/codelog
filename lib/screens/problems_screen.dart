@@ -4,6 +4,7 @@ import '../models/difficulty.dart';
 import '../models/problem_filter.dart';
 import '../services/codelog_controller.dart';
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_text_styles.dart';
 import '../widgets/empty_state_view.dart';
 import '../widgets/problem_list_tile.dart';
 import 'add_edit_problem_screen.dart';
@@ -232,69 +233,121 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
           children: <Widget>[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Row(
+              child: Column(
                 children: <Widget>[
-                  Expanded(
-                    child: TextField(
-                      key: const ValueKey<String>('problems_search_field'),
-                      controller: _searchController,
-                      onChanged: widget.controller.setSearchQuery,
-                      decoration: InputDecoration(
-                        hintText: 'Search problems by title...',
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                        suffixIcon: filter.searchQuery.isNotEmpty
-                            ? IconButton(
-                                onPressed: () {
-                                  _searchController.clear();
-                                  widget.controller.setSearchQuery('');
-                                },
-                                icon: const Icon(Icons.close_rounded, size: 18),
-                              )
-                            : null,
-                        isDense: true,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Badge(
-                    isLabelVisible: filter.activeFilterCount > 0,
-                    label: Text('${filter.activeFilterCount}'),
-                    child: IconButton.outlined(
-                      key: const ValueKey<String>('open_filter_sheet_button'),
-                      onPressed: _openFilterSheet,
-                      tooltip: 'Filter problems',
-                      icon: const Icon(Icons.tune_rounded),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  PopupMenuButton<ProblemSortBy>(
-                    key: const ValueKey<String>('sort_menu_button'),
-                    tooltip: 'Sort problems',
-                    initialValue: filter.sortBy,
-                    icon: const Icon(Icons.sort_rounded),
-                    onSelected: widget.controller.setSortBy,
-                    itemBuilder: (context) => ProblemSortBy.values
-                        .map(
-                          (option) => PopupMenuItem<ProblemSortBy>(
-                            value: option,
-                            child: Row(
-                              children: <Widget>[
-                                Icon(
-                                  filter.sortBy == option
-                                      ? Icons.check_rounded
-                                      : Icons.circle_outlined,
-                                  size: 16,
-                                  color: filter.sortBy == option
-                                      ? CodeLogColors.accent
-                                      : CodeLogColors.textMuted,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(option.label),
-                              ],
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: TextField(
+                          key: const ValueKey<String>('problems_search_field'),
+                          controller: _searchController,
+                          onChanged: widget.controller.setSearchQuery,
+                          decoration: InputDecoration(
+                            hintText: 'Search problems...',
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
+                              size: 20,
                             ),
+                            suffixIcon: filter.searchQuery.isNotEmpty
+                                ? IconButton(
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      widget.controller.setSearchQuery('');
+                                    },
+                                    icon: const Icon(
+                                      Icons.close_rounded,
+                                      size: 18,
+                                    ),
+                                  )
+                                : null,
+                            isDense: true,
                           ),
-                        )
-                        .toList(),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Badge(
+                        isLabelVisible: filter.activeFilterCount > 0,
+                        label: Text('${filter.activeFilterCount}'),
+                        child: IconButton.outlined(
+                          key: const ValueKey<String>(
+                            'open_filter_sheet_button',
+                          ),
+                          onPressed: _openFilterSheet,
+                          tooltip: 'Filter problems',
+                          icon: const Icon(Icons.tune_rounded, size: 20),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      PopupMenuButton<ProblemSortBy>(
+                        key: const ValueKey<String>('sort_menu_button'),
+                        tooltip: 'Sort problems',
+                        initialValue: filter.sortBy,
+                        icon: const Icon(Icons.sort_rounded),
+                        onSelected: widget.controller.setSortBy,
+                        itemBuilder: (context) => ProblemSortBy.values
+                            .map(
+                              (option) => PopupMenuItem<ProblemSortBy>(
+                                value: option,
+                                child: Row(
+                                  children: <Widget>[
+                                    Icon(
+                                      filter.sortBy == option
+                                          ? Icons.check_rounded
+                                          : Icons.circle_outlined,
+                                      size: 16,
+                                      color: filter.sortBy == option
+                                          ? CodeLogColors.accent
+                                          : CodeLogColors.textMuted,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(option.label),
+                                  ],
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: <Widget>[
+                              _QuickFilterPill(
+                                label: filter.topic ?? 'Topic',
+                                active: filter.topic != null,
+                                onTap: _openFilterSheet,
+                              ),
+                              const SizedBox(width: 6),
+                              _QuickFilterPill(
+                                label: filter.difficulty?.label ?? 'Difficulty',
+                                active: filter.difficulty != null,
+                                onTap: _openFilterSheet,
+                              ),
+                              const SizedBox(width: 6),
+                              _QuickFilterPill(
+                                label: filter.platform ?? 'Platform',
+                                active: filter.platform != null,
+                                onTap: _openFilterSheet,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${problems.length} solved',
+                        style: CodeLogTextStyles.monoBadge.copyWith(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: CodeLogColors.textMuted,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -379,9 +432,9 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                       },
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 88),
                       itemCount: problems.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
                         final problem = problems[index];
                         return ProblemListTile(
@@ -404,6 +457,59 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
           ],
         );
       },
+    );
+  }
+}
+
+class _QuickFilterPill extends StatelessWidget {
+  const _QuickFilterPill({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: active
+              ? CodeLogColors.accent.withValues(alpha: 0.14)
+              : CodeLogColors.surfaceElevated,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: active ? CodeLogColors.accent : CodeLogColors.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                color: active
+                    ? CodeLogColors.accent
+                    : CodeLogColors.textSecondary,
+              ),
+            ),
+            const SizedBox(width: 2),
+            Icon(
+              Icons.expand_more_rounded,
+              size: 16,
+              color: active ? CodeLogColors.accent : CodeLogColors.textMuted,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
