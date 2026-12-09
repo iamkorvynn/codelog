@@ -106,6 +106,9 @@ class _TopicsScreenState extends State<TopicsScreen> {
         final summaries = _sortedSummaries(widget.controller.topicSummaries);
         final weakest = widget.controller.weakestTopics;
         final hasAnyProblems = widget.controller.allProblems.isNotEmpty;
+        final weakestNames = hasAnyProblems
+            ? weakest.map((t) => t.name.toLowerCase()).toSet()
+            : <String>{};
 
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
@@ -159,6 +162,8 @@ class _TopicsScreenState extends State<TopicsScreen> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: TopicCard(
                     summary: summary,
+                    isWeakestHighlight:
+                        weakestNames.contains(summary.name.toLowerCase()),
                     onTap: () {
                       if (widget.onFilterByTopic != null) {
                         widget.onFilterByTopic!(summary.name);
