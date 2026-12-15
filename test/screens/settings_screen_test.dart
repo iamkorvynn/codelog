@@ -43,6 +43,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('2 / day'), findsOneWidget);
+      expect(find.text('Dark only'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey<String>('increase_goal_button')));
       await tester.pump();
@@ -51,6 +52,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('decrease_goal_button')));
       await tester.pump();
       expect(find.text('2 / day'), findsOneWidget);
+      expect(find.text('Dark only'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey<String>('edit_goal_tap')));
       await tester.pump();

@@ -66,6 +66,11 @@ void main() {
         find.text('OrderedDict / doubly linked list + hashmap'),
         findsOneWidget,
       );
+      expect(find.text('approach_notes.md'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey<String>('copy_notes_button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Copied'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.edit_outlined));
       await tester.pump();

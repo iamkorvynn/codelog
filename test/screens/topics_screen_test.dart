@@ -58,6 +58,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Weakest Topics — Practise Next'), findsOneWidget);
+      expect(find.text('Practice next'), findsWidgets);
       expect(find.text('All Topics (15)'), findsOneWidget);
       expect(find.text('Arrays'), findsOneWidget);
       expect(find.text('1 solved'), findsOneWidget);

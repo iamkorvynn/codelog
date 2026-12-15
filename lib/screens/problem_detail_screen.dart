@@ -60,9 +60,9 @@ class _ProblemDetailScreenState extends State<ProblemDetailScreen> {
   }
 
   Future<void> _copyNotes(BuildContext context, String notes) async {
+    setState(() => _copied = true);
     await Clipboard.setData(ClipboardData(text: notes));
     if (!context.mounted) return;
-    setState(() => _copied = true);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Approach notes copied to clipboard.')),
     );

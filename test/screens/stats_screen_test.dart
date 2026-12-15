@@ -81,6 +81,9 @@ void main() {
       expect(find.text('20.0m'), findsOneWidget);
       expect(find.text('1 timed entry'), findsOneWidget);
       expect(find.text('Solved by Difficulty'), findsOneWidget);
+      expect(find.text('2 total'), findsOneWidget);
+      expect(find.text('All-time'), findsOneWidget);
+      expect(find.text('Best Day'), findsOneWidget);
       expect(find.text('Solved by Platform'), findsOneWidget);
       expect(find.text('Solved by Topic'), findsOneWidget);
 

@@ -127,6 +127,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Edit Problem'), findsOneWidget);
+      expect(find.text('EDIT_MODE'), findsOneWidget);
       expect(find.text('AtCoder'), findsOneWidget);
       expect(find.text('Grid DP'), findsOneWidget);
       expect(find.text('Zig'), findsOneWidget);
