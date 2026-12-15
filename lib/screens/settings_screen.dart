@@ -89,128 +89,241 @@ class SettingsScreen extends StatelessWidget {
         final settings = controller.settings;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      const Text(
-                        'Daily Practice Goal',
-                        style: CodeLogTextStyles.sectionTitle,
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Problems solved per calendar day to complete your goal.',
-                        style: CodeLogTextStyles.mutedCaption,
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
-                        children: <Widget>[
-                          IconButton.outlined(
-                            key: const ValueKey<String>('decrease_goal_button'),
-                            onPressed: settings.dailyGoal >
-                                    AppSettings.minDailyGoal
-                                ? () => controller.updateDailyGoal(
-                                      settings.dailyGoal - 1,
-                                    )
-                                : null,
-                            tooltip: 'Decrease daily goal',
-                            icon: const Icon(Icons.remove_rounded),
-                          ),
-                          Expanded(
-                            child: InkWell(
-                              key: const ValueKey<String>('edit_goal_tap'),
-                              borderRadius: BorderRadius.circular(10),
-                              onTap: () => _editGoalDialog(
-                                context,
-                                settings.dailyGoal,
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 8,
-                                ),
-                                child: Text(
-                                  '${settings.dailyGoal} / day',
-                                  textAlign: TextAlign.center,
-                                  style: CodeLogTextStyles.monoMetric,
-                                ),
-                              ),
-                            ),
-                          ),
-                          IconButton.outlined(
-                            key: const ValueKey<String>('increase_goal_button'),
-                            onPressed: settings.dailyGoal <
-                                    AppSettings.maxDailyGoal
-                                ? () => controller.updateDailyGoal(
-                                      settings.dailyGoal + 1,
-                                    )
-                                : null,
-                            tooltip: 'Increase daily goal',
-                            icon: const Icon(Icons.add_rounded),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+              const Text(
+                'Settings',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: CodeLogColors.textPrimary,
+                  letterSpacing: -0.3,
                 ),
               ),
               const SizedBox(height: 14),
               Card(
+                clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: <Widget>[
-                    SwitchListTile(
-                      key: const ValueKey<String>('reminder_toggle'),
-                      title: const Text('Daily Reminder'),
-                      subtitle: const Text(
-                        'Local notification reminding you to practise',
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
                       ),
-                      value: settings.reminderEnabled,
-                      onChanged: (val) => _toggleReminder(context, val),
+                      child: Row(
+                        children: <Widget>[
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'Daily Practice Goal',
+                                  style: CodeLogTextStyles.sectionTitle,
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  'Problems per day',
+                                  style: CodeLogTextStyles.mutedCaption,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: CodeLogColors.surfaceElevated,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: CodeLogColors.border),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                IconButton(
+                                  key: const ValueKey<String>(
+                                    'decrease_goal_button',
+                                  ),
+                                  onPressed: settings.dailyGoal >
+                                          AppSettings.minDailyGoal
+                                      ? () => controller.updateDailyGoal(
+                                            settings.dailyGoal - 1,
+                                          )
+                                      : null,
+                                  tooltip: 'Decrease daily goal',
+                                  icon: const Icon(
+                                    Icons.remove_rounded,
+                                    size: 16,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 32,
+                                    minHeight: 32,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                ),
+                                InkWell(
+                                  key: const ValueKey<String>('edit_goal_tap'),
+                                  onTap: () => _editGoalDialog(
+                                    context,
+                                    settings.dailyGoal,
+                                  ),
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 4,
+                                    ),
+                                    child: Text(
+                                      '${settings.dailyGoal} / day',
+                                      style: CodeLogTextStyles.monoBadge
+                                          .copyWith(
+                                        fontSize: 12,
+                                        color: CodeLogColors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  key: const ValueKey<String>(
+                                    'increase_goal_button',
+                                  ),
+                                  onPressed: settings.dailyGoal <
+                                          AppSettings.maxDailyGoal
+                                      ? () => controller.updateDailyGoal(
+                                            settings.dailyGoal + 1,
+                                          )
+                                      : null,
+                                  tooltip: 'Increase daily goal',
+                                  icon: const Icon(Icons.add_rounded, size: 16),
+                                  visualDensity: VisualDensity.compact,
+                                  constraints: const BoxConstraints(
+                                    minWidth: 32,
+                                    minHeight: 32,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const Divider(height: 1),
-                    ListTile(
-                      key: const ValueKey<String>('reminder_time_tile'),
-                      leading: const Icon(
-                        Icons.alarm_rounded,
-                        color: CodeLogColors.accent,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
                       ),
-                      title: const Text('Reminder Time'),
-                      subtitle: Text(
-                        settings.reminderEnabled
-                            ? 'Scheduled daily'
-                            : 'Reminder is currently off',
-                        style: CodeLogTextStyles.mutedCaption,
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: InkWell(
+                              key: const ValueKey<String>('reminder_time_tile'),
+                              onTap: () => _pickReminderTime(context, settings),
+                              borderRadius: BorderRadius.circular(6),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  const Text(
+                                    'Daily Reminder',
+                                    style: CodeLogTextStyles.sectionTitle,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Row(
+                                    children: <Widget>[
+                                      Text(
+                                        DateFormatters.formatTimeOfDay(
+                                          settings.reminderHour,
+                                          settings.reminderMinute,
+                                        ),
+                                        style: CodeLogTextStyles.monoBadge
+                                            .copyWith(
+                                          fontSize: 12,
+                                          color: settings.reminderEnabled
+                                              ? CodeLogColors.accent
+                                              : CodeLogColors.textSecondary,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          settings.reminderEnabled
+                                              ? 'Scheduled daily'
+                                              : 'Off',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: CodeLogTextStyles.mutedCaption,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Switch(
+                            key: const ValueKey<String>('reminder_toggle'),
+                            value: settings.reminderEnabled,
+                            onChanged: (val) => _toggleReminder(context, val),
+                          ),
+                        ],
                       ),
-                      trailing: Text(
-                        DateFormatters.formatTimeOfDay(
-                          settings.reminderHour,
-                          settings.reminderMinute,
-                        ),
-                        style: CodeLogTextStyles.monoMetric.copyWith(
-                          fontSize: 16,
-                          color: settings.reminderEnabled
-                              ? CodeLogColors.accent
-                              : CodeLogColors.textSecondary,
-                        ),
+                    ),
+                    const Divider(height: 1),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
                       ),
-                      onTap: () => _pickReminderTime(context, settings),
+                      child: Row(
+                        children: <Widget>[
+                          const Expanded(
+                            child: Text(
+                              'Appearance',
+                              style: CodeLogTextStyles.sectionTitle,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: CodeLogColors.surfaceElevated,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: CodeLogColors.border),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.lock_outline_rounded,
+                                  size: 13,
+                                  color: CodeLogColors.textSecondary,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  'Dark only',
+                                  style: CodeLogTextStyles.monoBadge.copyWith(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: CodeLogColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Card(
+                clipBehavior: Clip.antiAlias,
                 child: ListTile(
                   key: const ValueKey<String>('clear_all_data_tile'),
-                  leading: const Icon(
-                    Icons.delete_forever_rounded,
-                    color: CodeLogColors.danger,
-                  ),
                   title: const Text(
                     'Clear All Data',
                     style: TextStyle(
@@ -221,6 +334,10 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: Text(
                     'Remove all ${controller.allProblems.length} logged problems and custom topics',
                     style: CodeLogTextStyles.mutedCaption,
+                  ),
+                  trailing: const Icon(
+                    Icons.delete_forever_rounded,
+                    color: CodeLogColors.danger,
                   ),
                   onTap: () => _confirmClearAllData(context),
                 ),
