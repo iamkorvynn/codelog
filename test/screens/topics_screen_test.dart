@@ -4,7 +4,6 @@ import 'package:codelog/services/services.dart';
 import 'package:codelog/theme/codelog_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -97,7 +96,7 @@ void main() {
       expect(controller.customTopics.map((t) => t.name), <String>['Trie']);
       expect(find.text('All Topics (16)'), findsOneWidget);
 
-      final deleteIcon = find.byIcon(PhosphorIconsRegular.trash);
+      final deleteIcon = find.byIcon(Icons.delete_outline_rounded);
       await tester.ensureVisible(deleteIcon);
       await tester.pump();
       await tester.tap(deleteIcon);

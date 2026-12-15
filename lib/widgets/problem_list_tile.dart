@@ -7,6 +7,7 @@ import '../utils/date_formatters.dart';
 import '../utils/duration_formatter.dart';
 import 'difficulty_badge.dart';
 import 'language_chip.dart';
+import 'motion_widgets.dart';
 import 'platform_badge.dart';
 
 /// Card list item displaying a solved problem summary.
@@ -22,9 +23,11 @@ class ProblemListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    return AnimatedPressScale(
+      enabled: onTap != null,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -106,6 +109,7 @@ class ProblemListTile extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

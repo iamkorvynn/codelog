@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_motion.dart';
 import '../theme/codelog_text_styles.dart';
 import '../utils/label_formatter.dart';
 
-/// Horizontal breakdown bar row used in Stats and Topic cards.
+/// Horizontal breakdown bar row used in Stats and Topic cards with draw-in animation.
 class BreakdownBarRow extends StatelessWidget {
   const BreakdownBarRow({
     super.key,
@@ -54,8 +55,20 @@ class BreakdownBarRow extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(999),
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0.0, end: 1.0),
+          duration: CodeLogMotion.duration(context, CodeLogMotion.chart),
+          curve: CodeLogMotion.standardCurve,
+          builder: (context, progress, child) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: Transform.scale(
+                scaleX: progress,
+                alignment: Alignment.centerLeft,
+                child: child,
+              ),
+            );
+          },
           child: LinearProgressIndicator(
             value: ratio,
             minHeight: 6,

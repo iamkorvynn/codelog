@@ -3,7 +3,6 @@ import 'package:codelog/theme/codelog_theme.dart';
 import 'package:codelog/widgets/topic_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 void main() {
   group('TopicCard', () {
@@ -45,7 +44,7 @@ void main() {
       expect(find.text('H:2'), findsOneWidget);
       expect(find.text('2h 15m'), findsOneWidget);
 
-      await tester.tap(find.byIcon(PhosphorIconsRegular.plusCircle));
+      await tester.tap(find.byIcon(Icons.add_circle_outline_rounded));
       await tester.pump();
       expect(practised, isTrue);
 

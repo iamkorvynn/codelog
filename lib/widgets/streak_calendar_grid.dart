@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/streak_summary.dart';
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_motion.dart';
 import '../theme/codelog_text_styles.dart';
 import '../utils/date_formatters.dart';
 import '../utils/label_formatter.dart';
@@ -62,7 +63,9 @@ class StreakCalendarGrid extends StatelessWidget {
 
             return Tooltip(
               message: label,
-              child: Container(
+              child: AnimatedContainer(
+                duration: CodeLogMotion.duration(context, CodeLogMotion.micro),
+                curve: CodeLogMotion.standardCurve,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: color,

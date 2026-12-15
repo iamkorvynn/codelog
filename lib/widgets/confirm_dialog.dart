@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/codelog_colors.dart';
+import 'motion_widgets.dart';
 
 /// Reusable confirmation dialog for destructive actions (delete / clear all).
 class ConfirmDialog extends StatelessWidget {
@@ -42,28 +43,30 @@ class ConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(title),
-      content: Text(
-        message,
-        style: const TextStyle(color: CodeLogColors.textSecondary),
+    return AnimatedDialogEntrance(
+      child: AlertDialog(
+        title: Text(title),
+        content: Text(
+          message,
+          style: const TextStyle(color: CodeLogColors.textSecondary),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(cancelLabel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: isDestructive
+                ? FilledButton.styleFrom(
+                    backgroundColor: CodeLogColors.danger,
+                    foregroundColor: CodeLogColors.background,
+                  )
+                : null,
+            child: Text(confirmLabel),
+          ),
+        ],
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(cancelLabel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          style: isDestructive
-              ? FilledButton.styleFrom(
-                  backgroundColor: CodeLogColors.danger,
-                  foregroundColor: CodeLogColors.background,
-                )
-              : null,
-          child: Text(confirmLabel),
-        ),
-      ],
     );
   }
 }

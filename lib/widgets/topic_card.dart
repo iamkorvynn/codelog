@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/topic_summary.dart';
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_motion.dart';
 import '../theme/codelog_text_styles.dart';
 import '../theme/semantic_colors.dart';
 import '../utils/duration_formatter.dart';
 import '../utils/label_formatter.dart';
+import 'motion_widgets.dart';
 
 /// Card displaying a topic's solved count, difficulty breakdown, and total time.
 class TopicCard extends StatelessWidget {
@@ -27,20 +28,22 @@ class TopicCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      color: isWeakestHighlight
-          ? CodeLogColors.accent.withValues(alpha: 0.05)
-          : CodeLogColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: isWeakestHighlight
-              ? CodeLogColors.accent.withValues(alpha: 0.45)
-              : CodeLogColors.border,
+    return AnimatedPressScale(
+      enabled: onTap != null,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        color: isWeakestHighlight
+            ? CodeLogColors.accent.withValues(alpha: 0.05)
+            : CodeLogColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: isWeakestHighlight
+                ? CodeLogColors.accent.withValues(alpha: 0.45)
+                : CodeLogColors.border,
+          ),
         ),
-      ),
-      child: InkWell(
+        child: InkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -175,8 +178,8 @@ class TopicCard extends StatelessWidget {
                     IconButton(
                       onPressed: onDelete,
                       tooltip: 'Delete custom topic ${summary.name}',
-                      icon: Icon(
-                        PhosphorIconsRegular.trash,
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
                         size: 18,
                         color: CodeLogColors.textSecondary,
                       ),
@@ -190,8 +193,8 @@ class TopicCard extends StatelessWidget {
                     IconButton(
                       onPressed: onPractice,
                       tooltip: 'Log problem in ${summary.name}',
-                      icon: Icon(
-                        PhosphorIconsRegular.plusCircle,
+                      icon: const Icon(
+                        Icons.add_circle_outline_rounded,
                         size: 18,
                         color: CodeLogColors.accent,
                       ),
@@ -206,6 +209,7 @@ class TopicCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -227,8 +231,20 @@ class _DifficultySegmentedBar extends StatelessWidget {
       );
     }
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.0, end: 1.0),
+      duration: CodeLogMotion.duration(context, CodeLogMotion.chart),
+      curve: CodeLogMotion.standardCurve,
+      builder: (context, progress, child) {
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(999),
+          child: Transform.scale(
+            scaleX: progress,
+            alignment: Alignment.centerLeft,
+            child: child,
+          ),
+        );
+      },
       child: SizedBox(
         height: 6,
         child: Row(

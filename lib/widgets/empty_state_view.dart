@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_motion.dart';
+import 'motion_widgets.dart';
 
-/// Clean centered empty-state card/view with optional primary action button.
+/// Animated empty-state card/view with staggered icon badge, text, and action button.
 class EmptyStateView extends StatelessWidget {
   const EmptyStateView({
     super.key,
@@ -28,43 +29,68 @@ class EmptyStateView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: CodeLogColors.surfaceElevated,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: CodeLogColors.border),
-              ),
-              child: Icon(
-                icon,
-                size: 30,
-                color: CodeLogColors.accent,
+            StaggeredEntrance(
+              index: 0,
+              beginScale: 0.86,
+              duration: CodeLogMotion.transition,
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: CodeLogColors.surfaceElevated,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: CodeLogColors.accent.withValues(alpha: 0.35),
+                  ),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: CodeLogColors.accent.withValues(alpha: 0.08),
+                      blurRadius: 16,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  icon,
+                  size: 30,
+                  color: CodeLogColors.accent,
+                ),
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: CodeLogColors.textPrimary,
-                  ),
+            StaggeredEntrance(
+              index: 1,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: CodeLogColors.textPrimary,
+                    ),
+              ),
             ),
             const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: CodeLogColors.textSecondary,
-                  ),
+            StaggeredEntrance(
+              index: 2,
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: CodeLogColors.textSecondary,
+                    ),
+              ),
             ),
             if (actionLabel != null && onAction != null) ...<Widget>[
               const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: onAction,
-                icon: Icon(PhosphorIconsBold.plus, size: 16),
-                label: Text(actionLabel!),
+              StaggeredEntrance(
+                index: 3,
+                child: AnimatedPressScale(
+                  child: FilledButton.icon(
+                    onPressed: onAction,
+                    icon: const Icon(Icons.add_rounded, size: 16),
+                    label: Text(actionLabel!),
+                  ),
+                ),
               ),
             ],
           ],

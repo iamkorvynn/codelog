@@ -5,6 +5,7 @@ export 'daily_goal_card.dart';
 export 'difficulty_badge.dart';
 export 'empty_state_view.dart';
 export 'language_chip.dart';
+export 'motion_widgets.dart';
 export 'platform_badge.dart';
 export 'problem_list_tile.dart';
 export 'section_header.dart';
