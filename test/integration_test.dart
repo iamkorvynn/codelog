@@ -15,12 +15,13 @@ void main() {
       databasePath: inMemoryDatabasePath,
     );
     final gateway = FakeNotificationGateway();
+    final now = DateTime.now();
     final controller = CodeLogController(
       problemRepository: ProblemRepository(db),
       topicRepository: TopicRepository(db),
       settingsRepository: SettingsRepository(db),
       reminderService: ReminderService(gateway),
-      nowProvider: () => DateTime(2026, 12, 2, 12, 0),
+      nowProvider: () => DateTime(now.year, now.month, now.day, 12, 0),
     );
     await controller.initialize();
     addTearDown(db.close);
