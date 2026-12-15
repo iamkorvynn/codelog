@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/problem_filter.dart';
 import '../services/codelog_controller.dart';
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_motion.dart';
 import '../theme/codelog_text_styles.dart';
+import '../widgets/motion_widgets.dart';
 import 'add_edit_problem_screen.dart';
 import 'dashboard_screen.dart';
 import 'problems_screen.dart';
@@ -44,8 +45,8 @@ class _HomeShellState extends State<HomeShell> {
 
   Future<void> _openAddProblem() async {
     await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => AddEditProblemScreen(controller: widget.controller),
+      CodeLogMotion.route<bool>(
+        AddEditProblemScreen(controller: widget.controller),
       ),
     );
   }
@@ -57,7 +58,7 @@ class _HomeShellState extends State<HomeShell> {
       builder: (context, _) {
         if (!widget.controller.isInitialized && widget.controller.isLoading) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            body: SafeArea(child: SkeletonLoadingView()),
           );
         }
 
@@ -92,8 +93,8 @@ class _HomeShellState extends State<HomeShell> {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: CodeLogColors.border),
                   ),
-                  child: Icon(
-                    PhosphorIconsRegular.terminalWindow,
+                  child: const Icon(
+                    Icons.terminal_rounded,
                     size: 18,
                     color: CodeLogColors.accent,
                   ),
@@ -112,7 +113,12 @@ class _HomeShellState extends State<HomeShell> {
             actions: <Widget>[
               Padding(
                 padding: const EdgeInsets.only(right: 14),
-                child: Container(
+                child: AnimatedContainer(
+                  duration: CodeLogMotion.duration(
+                    context,
+                    CodeLogMotion.micro,
+                  ),
+                  curve: CodeLogMotion.standardCurve,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 5,
@@ -120,26 +126,37 @@ class _HomeShellState extends State<HomeShell> {
                   decoration: BoxDecoration(
                     color: CodeLogColors.surfaceElevated,
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: CodeLogColors.border),
+                    border: Border.all(
+                      color: streakDays > 0
+                          ? CodeLogColors.streakFlame.withValues(alpha: 0.45)
+                          : CodeLogColors.border,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Icon(
-                        PhosphorIconsFill.fire,
+                        Icons.local_fire_department_rounded,
                         size: 15,
                         color: streakDays > 0
                             ? CodeLogColors.streakFlame
                             : CodeLogColors.textMuted,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        '${streakDays}d',
-                        style: CodeLogTextStyles.monoBadge.copyWith(
-                          fontSize: 11,
-                          color: streakDays > 0
-                              ? CodeLogColors.textPrimary
-                              : CodeLogColors.textSecondary,
+                      AnimatedSwitcher(
+                        duration: CodeLogMotion.duration(
+                          context,
+                          CodeLogMotion.micro,
+                        ),
+                        child: Text(
+                          '${streakDays}d',
+                          key: ValueKey<int>(streakDays),
+                          style: CodeLogTextStyles.monoBadge.copyWith(
+                            fontSize: 11,
+                            color: streakDays > 0
+                                ? CodeLogColors.textPrimary
+                                : CodeLogColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -148,18 +165,48 @@ class _HomeShellState extends State<HomeShell> {
               ),
             ],
           ),
-          body: IndexedStack(
-            index: _selectedIndex,
-            children: pages,
+          body: TweenAnimationBuilder<double>(
+            key: ValueKey<int>(_selectedIndex),
+            tween: Tween<double>(begin: 0.0, end: 1.0),
+            duration: CodeLogMotion.duration(
+              context,
+              CodeLogMotion.transition,
+            ),
+            curve: CodeLogMotion.standardCurve,
+            builder: (context, progress, child) {
+              return Opacity(
+                opacity: progress.clamp(0.0, 1.0),
+                child: Transform.translate(
+                  offset: Offset(0, 10 * (1.0 - progress)),
+                  child: child,
+                ),
+              );
+            },
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: pages,
+            ),
           ),
-          floatingActionButton: showFab
-              ? FloatingActionButton(
-                  key: const ValueKey<String>('log_problem_fab'),
-                  onPressed: _openAddProblem,
-                  tooltip: 'Log Problem',
-                  child: Icon(PhosphorIconsBold.plus, size: 24),
-                )
-              : null,
+          floatingActionButton: AnimatedSwitcher(
+            duration: CodeLogMotion.duration(context, CodeLogMotion.micro),
+            switchInCurve: CodeLogMotion.springCurve,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: ScaleTransition(scale: anim, child: child),
+            ),
+            child: showFab
+                ? AnimatedPressScale(
+                    key: const ValueKey<String>('fab_visible'),
+                    child: FloatingActionButton(
+                      key: const ValueKey<String>('log_problem_fab'),
+                      onPressed: _openAddProblem,
+                      tooltip: 'Log Problem',
+                      child: const Icon(Icons.add_rounded, size: 24),
+                    ),
+                  )
+                : const SizedBox.shrink(key: ValueKey<String>('fab_hidden')),
+          ),
           bottomNavigationBar: Container(
             decoration: const BoxDecoration(
               border: Border(
@@ -169,30 +216,30 @@ class _HomeShellState extends State<HomeShell> {
             child: NavigationBar(
               selectedIndex: _selectedIndex,
               onDestinationSelected: _goToTab,
-              destinations: <NavigationDestination>[
+              destinations: const <NavigationDestination>[
                 NavigationDestination(
-                  icon: Icon(PhosphorIconsRegular.squaresFour),
-                  selectedIcon: Icon(PhosphorIconsFill.squaresFour),
+                  icon: Icon(Icons.dashboard_outlined),
+                  selectedIcon: Icon(Icons.dashboard_rounded),
                   label: 'Dashboard',
                 ),
                 NavigationDestination(
-                  icon: Icon(PhosphorIconsRegular.code),
-                  selectedIcon: Icon(PhosphorIconsBold.code),
+                  icon: Icon(Icons.code_rounded),
+                  selectedIcon: Icon(Icons.code_rounded),
                   label: 'Problems',
                 ),
                 NavigationDestination(
-                  icon: Icon(PhosphorIconsRegular.shapes),
-                  selectedIcon: Icon(PhosphorIconsFill.shapes),
+                  icon: Icon(Icons.category_outlined),
+                  selectedIcon: Icon(Icons.category_rounded),
                   label: 'Topics',
                 ),
                 NavigationDestination(
-                  icon: Icon(PhosphorIconsRegular.chartBar),
-                  selectedIcon: Icon(PhosphorIconsFill.chartBar),
+                  icon: Icon(Icons.bar_chart_outlined),
+                  selectedIcon: Icon(Icons.bar_chart_rounded),
                   label: 'Stats',
                 ),
                 NavigationDestination(
-                  icon: Icon(PhosphorIconsRegular.gear),
-                  selectedIcon: Icon(PhosphorIconsFill.gear),
+                  icon: Icon(Icons.settings_outlined),
+                  selectedIcon: Icon(Icons.settings_rounded),
                   label: 'Settings',
                 ),
               ],

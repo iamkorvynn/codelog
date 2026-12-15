@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../constants/languages.dart';
 import '../constants/platforms.dart';
@@ -7,11 +6,13 @@ import '../models/difficulty.dart';
 import '../models/problem.dart';
 import '../services/codelog_controller.dart';
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_motion.dart';
 import '../theme/codelog_text_styles.dart';
 import '../theme/semantic_colors.dart';
 import '../utils/date_formatters.dart';
 import '../utils/text_normalizer.dart';
 import '../utils/validators.dart';
+import '../widgets/motion_widgets.dart';
 
 /// Add or edit a solved coding problem using a SingleChildScrollView + Column
 /// form so off-screen fields always remain mounted and validated on save.
@@ -50,6 +51,7 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
   late String _selectedLanguage;
   late DateTime _solvedDate;
   bool _isSaving = false;
+  int _errorShakeCount = 0;
 
   late final List<String> _topicOptions;
   late final List<String> _languageOptions;
@@ -162,6 +164,7 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
   Future<void> _save() async {
     if (_isSaving) return;
     if (!(_formKey.currentState?.validate() ?? false)) {
+      setState(() => _errorShakeCount++);
       return;
     }
 
@@ -245,285 +248,387 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              TextFormField(
-                key: const ValueKey<String>('problem_title_field'),
-                controller: _titleController,
-                textInputAction: TextInputAction.next,
-                style: CodeLogTextStyles.monoTitle,
-                decoration: const InputDecoration(
-                  labelText: 'Problem Title *',
-                  hintText: 'e.g. #322 Coin Change',
-                ),
-                validator: CodeLogValidators.problemTitle,
-              ),
-              const SizedBox(height: 14),
-              DropdownButtonFormField<String>(
-                key: const ValueKey<String>('platform_dropdown'),
-                initialValue: _selectedPlatform,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Platform'),
-                items: BuiltInPlatforms.allWithCustom
-                    .map(
-                      (platform) => DropdownMenuItem<String>(
-                        value: platform,
-                        child: Text(platform),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _selectedPlatform = value);
-                  }
-                },
-              ),
-              if (_selectedPlatform == _customOption) ...<Widget>[
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const ValueKey<String>('custom_platform_field'),
-                  controller: _customPlatformController,
+              StaggeredEntrance(
+                index: 0,
+                child: TextFormField(
+                  key: const ValueKey<String>('problem_title_field'),
+                  controller: _titleController,
+                  textInputAction: TextInputAction.next,
+                  style: CodeLogTextStyles.monoTitle,
                   decoration: const InputDecoration(
-                    labelText: 'Custom Platform Name',
-                    hintText: 'e.g. AtCoder',
+                    labelText: 'Problem Title *',
+                    hintText: 'e.g. #322 Coin Change',
                   ),
-                  validator: (val) => CodeLogValidators.requiredText(
-                    val,
-                    fieldName: 'Custom platform',
-                  ),
+                  validator: CodeLogValidators.problemTitle,
                 ),
-              ],
-              const SizedBox(height: 14),
-              DropdownButtonFormField<String>(
-                key: const ValueKey<String>('topic_dropdown'),
-                initialValue: _selectedTopic,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Topic',
-                  helperText: 'Select primary pattern',
-                ),
-                items: <String>[..._topicOptions, _customOption]
-                    .map(
-                      (topic) => DropdownMenuItem<String>(
-                        value: topic,
-                        child: Text(topic),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _selectedTopic = value);
-                  }
-                },
               ),
-              if (_selectedTopic == _customOption) ...<Widget>[
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const ValueKey<String>('custom_topic_field'),
-                  controller: _customTopicController,
-                  decoration: const InputDecoration(
-                    labelText: 'Custom Topic Name',
-                    hintText: 'e.g. Segment Tree',
-                  ),
-                  validator: CodeLogValidators.customTopicName,
-                ),
-              ],
               const SizedBox(height: 14),
-              const _FieldLabel(label: 'Difficulty'),
-              const SizedBox(height: 6),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  return SegmentedButton<Difficulty>(
-                    showSelectedIcon: constraints.maxWidth >= 360,
-                    style: SegmentedButton.styleFrom(
-                      selectedBackgroundColor: SemanticColors.subtleTint(
-                        diffColor,
-                        alpha: 0.18,
-                      ),
-                      selectedForegroundColor: diffColor,
-                      backgroundColor: CodeLogColors.surface,
-                      foregroundColor: CodeLogColors.textSecondary,
-                      side: const BorderSide(color: CodeLogColors.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+              StaggeredEntrance(
+                index: 1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    DropdownButtonFormField<String>(
+                      key: const ValueKey<String>('platform_dropdown'),
+                      initialValue: _selectedPlatform,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'Platform'),
+                      items: BuiltInPlatforms.allWithCustom
+                          .map(
+                            (platform) => DropdownMenuItem<String>(
+                              value: platform,
+                              child: Text(platform),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _selectedPlatform = value);
+                        }
+                      },
                     ),
-                    segments: Difficulty.values
-                        .map(
-                          (d) => ButtonSegment<Difficulty>(
-                            value: d,
-                            label: Text(
-                              d.label,
+                    AnimatedSize(
+                      duration: CodeLogMotion.duration(
+                        context,
+                        CodeLogMotion.micro,
+                      ),
+                      curve: CodeLogMotion.standardCurve,
+                      child: _selectedPlatform == _customOption
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: TextFormField(
+                                key: const ValueKey<String>(
+                                  'custom_platform_field',
+                                ),
+                                controller: _customPlatformController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Custom Platform Name',
+                                  hintText: 'e.g. AtCoder',
+                                ),
+                                validator: (val) =>
+                                    CodeLogValidators.requiredText(
+                                  val,
+                                  fieldName: 'Custom platform',
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              StaggeredEntrance(
+                index: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    DropdownButtonFormField<String>(
+                      key: const ValueKey<String>('topic_dropdown'),
+                      initialValue: _selectedTopic,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Topic',
+                        helperText: 'Select primary pattern',
+                      ),
+                      items: <String>[..._topicOptions, _customOption]
+                          .map(
+                            (topic) => DropdownMenuItem<String>(
+                              value: topic,
+                              child: Text(topic),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _selectedTopic = value);
+                        }
+                      },
+                    ),
+                    AnimatedSize(
+                      duration: CodeLogMotion.duration(
+                        context,
+                        CodeLogMotion.micro,
+                      ),
+                      curve: CodeLogMotion.standardCurve,
+                      child: _selectedTopic == _customOption
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: TextFormField(
+                                key: const ValueKey<String>(
+                                  'custom_topic_field',
+                                ),
+                                controller: _customTopicController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Custom Topic Name',
+                                  hintText: 'e.g. Segment Tree',
+                                ),
+                                validator: CodeLogValidators.customTopicName,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              StaggeredEntrance(
+                index: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    const _FieldLabel(label: 'Difficulty'),
+                    const SizedBox(height: 6),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SegmentedButton<Difficulty>(
+                          showSelectedIcon: constraints.maxWidth >= 360,
+                          style: SegmentedButton.styleFrom(
+                            selectedBackgroundColor: SemanticColors.subtleTint(
+                              diffColor,
+                              alpha: 0.18,
+                            ),
+                            selectedForegroundColor: diffColor,
+                            backgroundColor: CodeLogColors.surface,
+                            foregroundColor: CodeLogColors.textSecondary,
+                            side: const BorderSide(color: CodeLogColors.border),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          segments: Difficulty.values
+                              .map(
+                                (d) => ButtonSegment<Difficulty>(
+                                  value: d,
+                                  label: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      d.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          CodeLogTextStyles.monoBadge.copyWith(
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          selected: <Difficulty>{_selectedDifficulty},
+                          onSelectionChanged: (selection) {
+                            if (selection.isNotEmpty) {
+                              setState(
+                                () => _selectedDifficulty = selection.first,
+                              );
+                            }
+                          },
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              StaggeredEntrance(
+                index: 4,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    DropdownButtonFormField<String>(
+                      key: const ValueKey<String>('language_dropdown'),
+                      initialValue: _selectedLanguage,
+                      isExpanded: true,
+                      decoration:
+                          const InputDecoration(labelText: 'Language Used'),
+                      items: <String>[..._languageOptions, _customOption]
+                          .map(
+                            (lang) => DropdownMenuItem<String>(
+                              value: lang,
+                              child: Text(lang),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _selectedLanguage = value);
+                        }
+                      },
+                    ),
+                    AnimatedSize(
+                      duration: CodeLogMotion.duration(
+                        context,
+                        CodeLogMotion.micro,
+                      ),
+                      curve: CodeLogMotion.standardCurve,
+                      child: _selectedLanguage == _customOption
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: TextFormField(
+                                key: const ValueKey<String>(
+                                  'custom_language_field',
+                                ),
+                                controller: _customLanguageController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Custom Language',
+                                  hintText: 'e.g. Haskell',
+                                ),
+                                validator: (val) =>
+                                    CodeLogValidators.requiredText(
+                                  val,
+                                  fieldName: 'Language',
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              StaggeredEntrance(
+                index: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final timeField = TextFormField(
+                          key: const ValueKey<String>('time_minutes_field'),
+                          controller: _timeController,
+                          keyboardType: TextInputType.number,
+                          style: CodeLogTextStyles.monoTitle,
+                          decoration: InputDecoration(
+                            labelText: 'Time Taken',
+                            hintText: '25',
+                            suffixText: 'min',
+                            suffixStyle: CodeLogTextStyles.monoBadge.copyWith(
+                              color: CodeLogColors.textSecondary,
+                            ),
+                          ),
+                          validator: CodeLogValidators.optionalPositiveMinutes,
+                        );
+                        final dateField = InkWell(
+                          key: const ValueKey<String>('date_picker_field'),
+                          onTap: _pickDate,
+                          borderRadius: BorderRadius.circular(8),
+                          child: InputDecorator(
+                            decoration: const InputDecoration(
+                              labelText: 'Date Solved',
+                              suffixIcon: Icon(
+                                Icons.calendar_today_rounded,
+                                size: 17,
+                              ),
+                            ),
+                            child: Text(
+                              DateFormatters.formatShortDate(_solvedDate),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: CodeLogTextStyles.monoBadge.copyWith(
-                                fontSize: 12,
+                                fontSize: 13,
+                                color: CodeLogColors.textPrimary,
                               ),
                             ),
                           ),
-                        )
-                        .toList(),
-                    selected: <Difficulty>{_selectedDifficulty},
-                    onSelectionChanged: (selection) {
-                      if (selection.isNotEmpty) {
-                        setState(() => _selectedDifficulty = selection.first);
-                      }
-                    },
-                  );
-                },
-              ),
-              const SizedBox(height: 14),
-              DropdownButtonFormField<String>(
-                key: const ValueKey<String>('language_dropdown'),
-                initialValue: _selectedLanguage,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Language Used'),
-                items: <String>[..._languageOptions, _customOption]
-                    .map(
-                      (lang) => DropdownMenuItem<String>(
-                        value: lang,
-                        child: Text(lang),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _selectedLanguage = value);
-                  }
-                },
-              ),
-              if (_selectedLanguage == _customOption) ...<Widget>[
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const ValueKey<String>('custom_language_field'),
-                  controller: _customLanguageController,
-                  decoration: const InputDecoration(
-                    labelText: 'Custom Language',
-                    hintText: 'e.g. Haskell',
-                  ),
-                  validator: (val) => CodeLogValidators.requiredText(
-                    val,
-                    fieldName: 'Language',
-                  ),
-                ),
-              ],
-              const SizedBox(height: 14),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final timeField = TextFormField(
-                    key: const ValueKey<String>('time_minutes_field'),
-                    controller: _timeController,
-                    keyboardType: TextInputType.number,
-                    style: CodeLogTextStyles.monoTitle,
-                    decoration: InputDecoration(
-                      labelText: 'Time Taken',
-                      hintText: '25',
-                      suffixText: 'min',
-                      suffixStyle: CodeLogTextStyles.monoBadge.copyWith(
-                        color: CodeLogColors.textSecondary,
-                      ),
+                        );
+                        if (constraints.maxWidth < 340) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              timeField,
+                              const SizedBox(height: 14),
+                              dateField,
+                            ],
+                          );
+                        }
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(child: timeField),
+                            const SizedBox(width: 12),
+                            Expanded(child: dateField),
+                          ],
+                        );
+                      },
                     ),
-                    validator: CodeLogValidators.optionalPositiveMinutes,
-                  );
-                  final dateField = InkWell(
-                    key: const ValueKey<String>('date_picker_field'),
-                    onTap: _pickDate,
-                    borderRadius: BorderRadius.circular(8),
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: 'Date Solved',
-                        suffixIcon: Icon(
-                          PhosphorIconsRegular.calendarBlank,
-                          size: 17,
-                        ),
-                      ),
-                      child: Text(
-                        DateFormatters.formatShortDate(_solvedDate),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: CodeLogTextStyles.monoBadge.copyWith(
-                          fontSize: 13,
-                          color: CodeLogColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  );
-                  if (constraints.maxWidth < 340) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
                       children: <Widget>[
-                        timeField,
-                        const SizedBox(height: 14),
-                        dateField,
-                      ],
-                    );
-                  }
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Expanded(child: timeField),
-                      const SizedBox(width: 12),
-                      Expanded(child: dateField),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: <Widget>[
-                  ActionChip(
-                    key: const ValueKey<String>('quick_date_today'),
-                    label: const Text('Today'),
-                    onPressed: () {
-                      final now = DateTime.now();
-                      setState(() => _solvedDate = now);
-                    },
-                  ),
-                  ActionChip(
-                    key: const ValueKey<String>('quick_date_yesterday'),
-                    label: const Text('Yesterday'),
-                    onPressed: () {
-                      final now = DateTime.now();
-                      setState(
-                        () => _solvedDate = DateTime(
-                          now.year,
-                          now.month,
-                          now.day - 1,
-                          now.hour,
-                          now.minute,
+                        ActionChip(
+                          key: const ValueKey<String>('quick_date_today'),
+                          label: const Text('Today'),
+                          onPressed: () {
+                            final now = DateTime.now();
+                            setState(() => _solvedDate = now);
+                          },
                         ),
-                      );
-                    },
-                  ),
-                ],
+                        ActionChip(
+                          key: const ValueKey<String>('quick_date_yesterday'),
+                          label: const Text('Yesterday'),
+                          onPressed: () {
+                            final now = DateTime.now();
+                            setState(
+                              () => _solvedDate = DateTime(
+                                now.year,
+                                now.month,
+                                now.day - 1,
+                                now.hour,
+                                now.minute,
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              const _FieldLabel(
-                label: 'Approach & Complexity Notes',
-                trailing: 'Markdown / Mono',
-              ),
-              const SizedBox(height: 6),
-              TextFormField(
-                key: const ValueKey<String>('notes_field'),
-                controller: _notesController,
-                minLines: 3,
-                maxLines: 6,
-                style: CodeLogTextStyles.monoCode,
-                decoration: const InputDecoration(
-                  hintText: '// Intuition, complexity, edge cases...',
+              StaggeredEntrance(
+                index: 6,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    const _FieldLabel(
+                      label: 'Approach & Complexity Notes',
+                      trailing: 'Markdown / Mono',
+                    ),
+                    const SizedBox(height: 6),
+                    TextFormField(
+                      key: const ValueKey<String>('notes_field'),
+                      controller: _notesController,
+                      minLines: 3,
+                      maxLines: 6,
+                      style: CodeLogTextStyles.monoCode,
+                      decoration: const InputDecoration(
+                        hintText: '// Intuition, complexity, edge cases...',
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 24),
-              FilledButton.icon(
-                key: const ValueKey<String>('save_problem_button'),
-                onPressed: _isSaving ? null : _save,
-                icon: Icon(PhosphorIconsRegular.checkCircle, size: 19),
-                label: Text(
-                  widget.isEditing ? 'Save Changes' : 'Save Problem',
-                ),
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+              ErrorShake(
+                shakeKey: _errorShakeCount,
+                child: AnimatedPressScale(
+                  enabled: !_isSaving,
+                  child: FilledButton.icon(
+                    key: const ValueKey<String>('save_problem_button'),
+                    onPressed: _isSaving ? null : _save,
+                    icon: const Icon(
+                      Icons.check_circle_outline_rounded,
+                      size: 19,
+                    ),
+                    label: Text(
+                      widget.isEditing ? 'Save Changes' : 'Save Problem',
+                    ),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -548,22 +653,30 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: <Widget>[
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: CodeLogColors.textSecondary,
+        Expanded(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: CodeLogColors.textSecondary,
+            ),
           ),
         ),
         if (trailing != null) ...<Widget>[
-          const Spacer(),
-          Text(
-            trailing!,
-            style: CodeLogTextStyles.monoBadge.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w400,
-              color: CodeLogColors.textMuted,
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              trailing!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: CodeLogTextStyles.monoBadge.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w400,
+                color: CodeLogColors.textMuted,
+              ),
             ),
           ),
         ],

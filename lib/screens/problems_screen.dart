@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/difficulty.dart';
 import '../models/problem_filter.dart';
 import '../services/codelog_controller.dart';
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_motion.dart';
 import '../theme/codelog_text_styles.dart';
 import '../widgets/empty_state_view.dart';
+import '../widgets/motion_widgets.dart';
 import '../widgets/problem_list_tile.dart';
 import 'add_edit_problem_screen.dart';
 import 'problem_detail_screen.dart';
@@ -57,6 +58,7 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      sheetAnimationStyle: CodeLogMotion.sheetAnimationStyle(context),
       backgroundColor: CodeLogColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -182,24 +184,26 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                         onChanged: (val) => setModalState(() => language = val),
                       ),
                       const SizedBox(height: 18),
-                      FilledButton(
-                        key: const ValueKey<String>('apply_filters_button'),
-                        onPressed: () {
-                          widget.controller.updateFilter(
-                            current.copyWith(
-                              topic: topic,
-                              clearTopic: topic == null,
-                              difficulty: difficulty,
-                              clearDifficulty: difficulty == null,
-                              platform: platform,
-                              clearPlatform: platform == null,
-                              language: language,
-                              clearLanguage: language == null,
-                            ),
-                          );
-                          Navigator.of(sheetContext).pop();
-                        },
-                        child: const Text('Apply Filters'),
+                      AnimatedPressScale(
+                        child: FilledButton(
+                          key: const ValueKey<String>('apply_filters_button'),
+                          onPressed: () {
+                            widget.controller.updateFilter(
+                              current.copyWith(
+                                topic: topic,
+                                clearTopic: topic == null,
+                                difficulty: difficulty,
+                                clearDifficulty: difficulty == null,
+                                platform: platform,
+                                clearPlatform: platform == null,
+                                language: language,
+                                clearLanguage: language == null,
+                              ),
+                            );
+                            Navigator.of(sheetContext).pop();
+                          },
+                          child: const Text('Apply Filters'),
+                        ),
                       ),
                     ],
                   ),
@@ -245,8 +249,8 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                           onChanged: widget.controller.setSearchQuery,
                           decoration: InputDecoration(
                             hintText: 'Search problems...',
-                            prefixIcon: Icon(
-                              PhosphorIconsRegular.magnifyingGlass,
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
                               size: 20,
                             ),
                             suffixIcon: filter.searchQuery.isNotEmpty
@@ -255,8 +259,8 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                                       _searchController.clear();
                                       widget.controller.setSearchQuery('');
                                     },
-                                    icon: Icon(
-                                      PhosphorIconsRegular.x,
+                                    icon: const Icon(
+                                      Icons.close_rounded,
                                       size: 18,
                                     ),
                                   )
@@ -275,8 +279,8 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                           ),
                           onPressed: _openFilterSheet,
                           tooltip: 'Filter problems',
-                          icon: Icon(
-                            PhosphorIconsRegular.slidersHorizontal,
+                          icon: const Icon(
+                            Icons.tune_rounded,
                             size: 20,
                           ),
                         ),
@@ -286,7 +290,7 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                         key: const ValueKey<String>('sort_menu_button'),
                         tooltip: 'Sort problems',
                         initialValue: filter.sortBy,
-                        icon: Icon(PhosphorIconsRegular.sortAscending),
+                        icon: const Icon(Icons.sort_rounded),
                         onSelected: widget.controller.setSortBy,
                         itemBuilder: (context) => ProblemSortBy.values
                             .map(
@@ -296,8 +300,8 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                                   children: <Widget>[
                                     Icon(
                                       filter.sortBy == option
-                                          ? PhosphorIconsBold.check
-                                          : PhosphorIconsRegular.circle,
+                                          ? Icons.check_rounded
+                                          : Icons.circle_outlined,
                                       size: 16,
                                       color: filter.sortBy == option
                                           ? CodeLogColors.accent
@@ -356,62 +360,68 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                 ],
               ),
             ),
-            if (filter.activeFilterCount > 0)
-              SizedBox(
-                height: 40,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  children: <Widget>[
-                    if (filter.topic != null)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InputChip(
-                          label: Text('Topic: ${filter.topic}'),
-                          onDeleted: () => widget.controller.updateFilter(
-                            filter.copyWith(clearTopic: true),
-                          ),
-                        ),
+            AnimatedSize(
+              duration: CodeLogMotion.duration(context, CodeLogMotion.micro),
+              curve: CodeLogMotion.standardCurve,
+              child: filter.activeFilterCount > 0
+                  ? SizedBox(
+                      height: 40,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        children: <Widget>[
+                          if (filter.topic != null)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: InputChip(
+                                label: Text('Topic: ${filter.topic}'),
+                                onDeleted: () => widget.controller.updateFilter(
+                                  filter.copyWith(clearTopic: true),
+                                ),
+                              ),
+                            ),
+                          if (filter.difficulty != null)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: InputChip(
+                                label: Text(filter.difficulty!.label),
+                                onDeleted: () => widget.controller.updateFilter(
+                                  filter.copyWith(clearDifficulty: true),
+                                ),
+                              ),
+                            ),
+                          if (filter.platform != null)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: InputChip(
+                                label: Text(filter.platform!),
+                                onDeleted: () => widget.controller.updateFilter(
+                                  filter.copyWith(clearPlatform: true),
+                                ),
+                              ),
+                            ),
+                          if (filter.language != null)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: InputChip(
+                                label: Text(filter.language!),
+                                onDeleted: () => widget.controller.updateFilter(
+                                  filter.copyWith(clearLanguage: true),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                    if (filter.difficulty != null)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InputChip(
-                          label: Text(filter.difficulty!.label),
-                          onDeleted: () => widget.controller.updateFilter(
-                            filter.copyWith(clearDifficulty: true),
-                          ),
-                        ),
-                      ),
-                    if (filter.platform != null)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InputChip(
-                          label: Text(filter.platform!),
-                          onDeleted: () => widget.controller.updateFilter(
-                            filter.copyWith(clearPlatform: true),
-                          ),
-                        ),
-                      ),
-                    if (filter.language != null)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: InputChip(
-                          label: Text(filter.language!),
-                          onDeleted: () => widget.controller.updateFilter(
-                            filter.copyWith(clearLanguage: true),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
             Expanded(
               child: problems.isEmpty
                   ? EmptyStateView(
+                      key: ValueKey<bool>(hasAnyProblems),
                       icon: hasAnyProblems
-                          ? PhosphorIconsRegular.funnelX
-                          : PhosphorIconsRegular.terminalWindow,
+                          ? Icons.filter_alt_off_rounded
+                          : Icons.terminal_rounded,
                       title: hasAnyProblems
                           ? 'No matching problems'
                           : 'No problems logged yet',
@@ -426,8 +436,8 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                           widget.controller.clearFilters();
                         } else {
                           Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => AddEditProblemScreen(
+                            CodeLogMotion.route<void>(
+                              AddEditProblemScreen(
                                 controller: widget.controller,
                               ),
                             ),
@@ -441,19 +451,22 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                       separatorBuilder: (_, _) => const SizedBox(height: 8),
                       itemBuilder: (context, index) {
                         final problem = problems[index];
-                        return ProblemListTile(
-                          problem: problem,
-                          onTap: () {
-                            if (problem.id == null) return;
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => ProblemDetailScreen(
-                                  controller: widget.controller,
-                                  problemId: problem.id!,
+                        return StaggeredEntrance(
+                          index: index.clamp(0, 7),
+                          child: ProblemListTile(
+                            problem: problem,
+                            onTap: () {
+                              if (problem.id == null) return;
+                              Navigator.of(context).push(
+                                CodeLogMotion.route<void>(
+                                  ProblemDetailScreen(
+                                    controller: widget.controller,
+                                    problemId: problem.id!,
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         );
                       },
                     ),
@@ -478,40 +491,44 @@ class _QuickFilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: active
-              ? CodeLogColors.accent.withValues(alpha: 0.14)
-              : CodeLogColors.surfaceElevated,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: active ? CodeLogColors.accent : CodeLogColors.border,
+    return AnimatedPressScale(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: AnimatedContainer(
+          duration: CodeLogMotion.duration(context, CodeLogMotion.micro),
+          curve: CodeLogMotion.standardCurve,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: active
+                ? CodeLogColors.accent.withValues(alpha: 0.14)
+                : CodeLogColors.surfaceElevated,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: active ? CodeLogColors.accent : CodeLogColors.border,
+            ),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-                color: active
-                    ? CodeLogColors.accent
-                    : CodeLogColors.textSecondary,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                  color: active
+                      ? CodeLogColors.accent
+                      : CodeLogColors.textSecondary,
+                ),
               ),
-            ),
-            const SizedBox(width: 2),
-            Icon(
-              PhosphorIconsRegular.caretDown,
-              size: 15,
-              color: active ? CodeLogColors.accent : CodeLogColors.textMuted,
-            ),
-          ],
+              const SizedBox(width: 2),
+              Icon(
+                Icons.expand_more_rounded,
+                size: 16,
+                color: active ? CodeLogColors.accent : CodeLogColors.textMuted,
+              ),
+            ],
+          ),
         ),
       ),
     );

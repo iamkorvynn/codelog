@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../models/topic_summary.dart';
 import '../services/codelog_controller.dart';
 import '../theme/codelog_colors.dart';
+import '../theme/codelog_motion.dart';
 import '../utils/validators.dart';
 import '../widgets/confirm_dialog.dart';
+import '../widgets/motion_widgets.dart';
 import '../widgets/section_header.dart';
 import '../widgets/topic_card.dart';
 import '../widgets/weakest_topics_card.dart';
@@ -48,8 +50,8 @@ class _TopicsScreenState extends State<TopicsScreen> {
 
   void _openPracticeForTopic(BuildContext context, TopicSummary topic) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => AddEditProblemScreen(
+      CodeLogMotion.route<void>(
+        AddEditProblemScreen(
           controller: widget.controller,
           initialTopic: topic.name,
         ),
@@ -115,65 +117,91 @@ class _TopicsScreenState extends State<TopicsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              WeakestTopicsCard(
-                weakestTopics: weakest,
-                hasAnyProblems: hasAnyProblems,
-                onSelectTopic: (topic) {
-                  if (widget.onFilterByTopic != null && topic.totalSolved > 0) {
-                    widget.onFilterByTopic!(topic.name);
-                  } else {
-                    _openPracticeForTopic(context, topic);
-                  }
-                },
+              StaggeredEntrance(
+                index: 0,
+                child: WeakestTopicsCard(
+                  weakestTopics: weakest,
+                  hasAnyProblems: hasAnyProblems,
+                  onSelectTopic: (topic) {
+                    if (widget.onFilterByTopic != null &&
+                        topic.totalSolved > 0) {
+                      widget.onFilterByTopic!(topic.name);
+                    } else {
+                      _openPracticeForTopic(context, topic);
+                    }
+                  },
+                ),
               ),
               const SizedBox(height: 18),
-              SectionHeader(
-                title: 'All Topics (${summaries.length})',
-                subtitle: 'Tap a topic to view problems or + to log one',
-                actionLabel: '+ Custom',
-                onAction: () => _showAddCustomTopicDialog(context),
-              ),
-              const SizedBox(height: 10),
-              SegmentedButton<_TopicSortMode>(
-                segments: const <ButtonSegment<_TopicSortMode>>[
-                  ButtonSegment<_TopicSortMode>(
-                    value: _TopicSortMode.defaultOrder,
-                    label: Text('Default'),
-                  ),
-                  ButtonSegment<_TopicSortMode>(
-                    value: _TopicSortMode.mostSolved,
-                    label: Text('Most Solved'),
-                  ),
-                  ButtonSegment<_TopicSortMode>(
-                    value: _TopicSortMode.fewestSolved,
-                    label: Text('Weakest'),
-                  ),
-                ],
-                selected: <_TopicSortMode>{_sortMode},
-                onSelectionChanged: (sel) {
-                  if (sel.isNotEmpty) {
-                    setState(() => _sortMode = sel.first);
-                  }
-                },
+              StaggeredEntrance(
+                index: 1,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    SectionHeader(
+                      title: 'All Topics (${summaries.length})',
+                      subtitle:
+                          'Tap a topic to view problems or + to log one',
+                      actionLabel: '+ Custom',
+                      onAction: () => _showAddCustomTopicDialog(context),
+                    ),
+                    const SizedBox(height: 10),
+                    SegmentedButton<_TopicSortMode>(
+                      segments: const <ButtonSegment<_TopicSortMode>>[
+                        ButtonSegment<_TopicSortMode>(
+                          value: _TopicSortMode.defaultOrder,
+                          label: Text('Default'),
+                        ),
+                        ButtonSegment<_TopicSortMode>(
+                          value: _TopicSortMode.mostSolved,
+                          label: Text('Most Solved'),
+                        ),
+                        ButtonSegment<_TopicSortMode>(
+                          value: _TopicSortMode.fewestSolved,
+                          label: Text('Weakest'),
+                        ),
+                      ],
+                      selected: <_TopicSortMode>{_sortMode},
+                      onSelectionChanged: (sel) {
+                        if (sel.isNotEmpty) {
+                          setState(() => _sortMode = sel.first);
+                        }
+                      },
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
-              ...summaries.map(
-                (summary) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: TopicCard(
-                    summary: summary,
-                    isWeakestHighlight:
-                        weakestNames.contains(summary.name.toLowerCase()),
-                    onTap: () {
-                      if (widget.onFilterByTopic != null) {
-                        widget.onFilterByTopic!(summary.name);
-                      }
-                    },
-                    onPractice: () => _openPracticeForTopic(context, summary),
-                    onDelete: summary.isCustom && summary.totalSolved == 0
-                        ? () => _deleteCustomTopic(context, summary)
-                        : null,
-                  ),
+              AnimatedSwitcher(
+                duration: CodeLogMotion.duration(context, CodeLogMotion.micro),
+                switchInCurve: CodeLogMotion.standardCurve,
+                child: Column(
+                  key: ValueKey<_TopicSortMode>(_sortMode),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: List<Widget>.generate(summaries.length, (i) {
+                    final summary = summaries[i];
+                    return StaggeredEntrance(
+                      index: (2 + i).clamp(0, 8),
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: TopicCard(
+                          summary: summary,
+                          isWeakestHighlight:
+                              weakestNames.contains(summary.name.toLowerCase()),
+                          onTap: () {
+                            if (widget.onFilterByTopic != null) {
+                              widget.onFilterByTopic!(summary.name);
+                            }
+                          },
+                          onPractice: () =>
+                              _openPracticeForTopic(context, summary),
+                          onDelete: summary.isCustom && summary.totalSolved == 0
+                              ? () => _deleteCustomTopic(context, summary)
+                              : null,
+                        ),
+                      ),
+                    );
+                  }),
                 ),
               ),
               if (widget.controller.customTopics.isNotEmpty) ...<Widget>[
@@ -214,36 +242,38 @@ class _AddCustomTopicDialogState extends State<_AddCustomTopicDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Add Custom Topic'),
-      content: Form(
-        key: _formKey,
-        child: TextFormField(
-          key: const ValueKey<String>('new_custom_topic_field'),
-          controller: _controller,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Topic Name',
-            hintText: 'e.g. Segment Tree',
+    return AnimatedDialogEntrance(
+      child: AlertDialog(
+        title: const Text('Add Custom Topic'),
+        content: Form(
+          key: _formKey,
+          child: TextFormField(
+            key: const ValueKey<String>('new_custom_topic_field'),
+            controller: _controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Topic Name',
+              hintText: 'e.g. Segment Tree',
+            ),
+            validator: CodeLogValidators.customTopicName,
           ),
-          validator: CodeLogValidators.customTopicName,
         ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const ValueKey<String>('save_custom_topic_button'),
+            onPressed: () {
+              if (_formKey.currentState?.validate() ?? false) {
+                Navigator.of(context).pop(_controller.text.trim());
+              }
+            },
+            child: const Text('Add'),
+          ),
+        ],
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          key: const ValueKey<String>('save_custom_topic_button'),
-          onPressed: () {
-            if (_formKey.currentState?.validate() ?? false) {
-              Navigator.of(context).pop(_controller.text.trim());
-            }
-          },
-          child: const Text('Add'),
-        ),
-      ],
     );
   }
 }
