@@ -172,11 +172,21 @@ class _TopicsScreenState extends State<TopicsScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              AnimatedSwitcher(
+              TweenAnimationBuilder<double>(
+                key: ValueKey<_TopicSortMode>(_sortMode),
+                tween: Tween<double>(begin: 0.0, end: 1.0),
                 duration: CodeLogMotion.duration(context, CodeLogMotion.micro),
-                switchInCurve: CodeLogMotion.standardCurve,
+                curve: CodeLogMotion.standardCurve,
+                builder: (context, progress, child) {
+                  return Opacity(
+                    opacity: progress.clamp(0.0, 1.0),
+                    child: Transform.translate(
+                      offset: Offset(0, 8 * (1.0 - progress)),
+                      child: child,
+                    ),
+                  );
+                },
                 child: Column(
-                  key: ValueKey<_TopicSortMode>(_sortMode),
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: List<Widget>.generate(summaries.length, (i) {
                     final summary = summaries[i];
