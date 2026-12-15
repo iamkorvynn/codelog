@@ -47,29 +47,111 @@ class _StatsScreenState extends State<StatsScreen> {
         }
 
         final series = _windowDays == 7 ? stats.last7Days : stats.last30Days;
+        final streak = widget.controller.streakSummary;
+        final windowTotal = series.fold<int>(0, (sum, d) => sum + d.count);
 
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              _KpiGrid(stats: stats),
-              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'Stats',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: CodeLogColors.textPrimary,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Coding performance & analytics',
+                          style: CodeLogTextStyles.mutedCaption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: CodeLogColors.surface,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: CodeLogColors.border),
+                    ),
+                    child: Text(
+                      'All-time',
+                      style: CodeLogTextStyles.monoBadge.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: CodeLogColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              _TotalsSummaryRow(
+                totalSolved: stats.totalSolved,
+                totalMinutes: stats.totalMinutes,
+                currentStreak: streak.currentStreak,
+              ),
+              const SizedBox(height: 12),
+              _DifficultyBreakdownCard(stats: stats),
+              const SizedBox(height: 12),
               Card(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
                       Row(
                         children: <Widget>[
-                          const Expanded(
-                            child: Text(
-                              'Daily Activity',
-                              style: CodeLogTextStyles.sectionTitle,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                const Text(
+                                  'Daily Activity',
+                                  style: CodeLogTextStyles.sectionTitle,
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${LabelFormatter.countNoun(windowTotal, 'problem')} in last ${_windowDays}d',
+                                  style: CodeLogTextStyles.monoBadge.copyWith(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: CodeLogColors.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           SegmentedButton<int>(
+                            showSelectedIcon: false,
+                            style: SegmentedButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              selectedBackgroundColor: CodeLogColors.accent,
+                              selectedForegroundColor: CodeLogColors.onAccent,
+                              backgroundColor: CodeLogColors.surfaceElevated,
+                              foregroundColor: CodeLogColors.textSecondary,
+                              side: const BorderSide(
+                                color: CodeLogColors.border,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
                             segments: const <ButtonSegment<int>>[
                               ButtonSegment<int>(value: 7, label: Text('7d')),
                               ButtonSegment<int>(value: 30, label: Text('30d')),
@@ -89,16 +171,18 @@ class _StatsScreenState extends State<StatsScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              _DifficultyBreakdownCard(stats: stats),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+              _KpiGrid(stats: stats),
+              const SizedBox(height: 12),
+              _BestDayCard(bestDay: stats.bestDay),
+              const SizedBox(height: 12),
               _MapBreakdownCard(
                 title: 'Solved by Platform',
                 entries: stats.byPlatform.entries.toList(),
                 total: stats.totalSolved,
                 colorResolver: SemanticColors.forPlatformName,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               _MapBreakdownCard(
                 title: 'Solved by Topic',
                 entries: stats.byTopic.entries.toList(),
@@ -113,6 +197,48 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 }
 
+class _TotalsSummaryRow extends StatelessWidget {
+  const _TotalsSummaryRow({
+    required this.totalSolved,
+    required this.totalMinutes,
+    required this.currentStreak,
+  });
+
+  final int totalSolved;
+  final int totalMinutes;
+  final int currentStreak;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: StatKpiCard(
+            label: 'Total Solved',
+            value: '$totalSolved',
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: StatKpiCard(
+            label: 'Total Time',
+            value: DurationFormatter.formatMinutes(totalMinutes),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: StatKpiCard(
+            label: 'Streak',
+            value: '${currentStreak}d',
+            icon: Icons.local_fire_department_rounded,
+            accentColor: CodeLogColors.streakFlame,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _KpiGrid extends StatelessWidget {
   const _KpiGrid({required this.stats});
 
@@ -120,45 +246,10 @@ class _KpiGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bestDayValue = stats.bestDay == null
-        ? '—'
-        : '${stats.bestDay!.count}';
-    final bestDaySub = stats.bestDay == null
-        ? 'No solves yet'
-        : DateFormatters.formatCompactDate(stats.bestDay!.day);
-
     return Column(
       children: <Widget>[
         Row(
           children: <Widget>[
-            Expanded(
-              child: StatKpiCard(
-                label: 'Total Solved',
-                value: '${stats.totalSolved}',
-                icon: Icons.check_circle_outline_rounded,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: StatKpiCard(
-                label: 'Avg / Day (30d)',
-                value: stats.averageProblemsPerDay30d.toStringAsFixed(2),
-                icon: Icons.trending_up_rounded,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: StatKpiCard(
-                label: 'Total Time',
-                value: DurationFormatter.formatMinutes(stats.totalMinutes),
-                icon: Icons.schedule_rounded,
-              ),
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: StatKpiCard(
                 label: 'Avg Time / Prob',
@@ -171,30 +262,77 @@ class _KpiGrid extends StatelessWidget {
                     : 'No timed entries',
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: <Widget>[
+            const SizedBox(width: 10),
             Expanded(
               child: StatKpiCard(
                 label: 'Top Language',
                 value: stats.mostUsedLanguage ?? '—',
                 icon: Icons.code_rounded,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: StatKpiCard(
-                label: 'Best Day',
-                value: bestDayValue,
-                icon: Icons.emoji_events_outlined,
-                subtitle: bestDaySub,
+                subtitle: 'Avg ${stats.averageProblemsPerDay30d.toStringAsFixed(2)}/day (30d)',
               ),
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+class _BestDayCard extends StatelessWidget {
+  const _BestDayCard({required this.bestDay});
+
+  final DailyCount? bestDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = bestDay == null
+        ? 'No solves logged yet'
+        : '${DateFormatters.formatCompactDate(bestDay!.day)} · '
+            '${LabelFormatter.countNoun(bestDay!.count, 'problem')} solved';
+
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: CodeLogColors.accent.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: <Widget>[
+            const Icon(
+              Icons.emoji_events_outlined,
+              size: 20,
+              color: CodeLogColors.accent,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Best Day',
+                    style: CodeLogTextStyles.monoBadge.copyWith(
+                      fontSize: 11,
+                      color: CodeLogColors.accent,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    text,
+                    style: CodeLogTextStyles.monoBadge.copyWith(
+                      fontSize: 13,
+                      color: CodeLogColors.textPrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -212,7 +350,24 @@ class _DifficultyBreakdownCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            const SectionHeader(title: 'Solved by Difficulty'),
+            Row(
+              children: <Widget>[
+                const Expanded(
+                  child: Text(
+                    'Solved by Difficulty',
+                    style: CodeLogTextStyles.sectionTitle,
+                  ),
+                ),
+                Text(
+                  '${stats.totalSolved} total',
+                  style: CodeLogTextStyles.monoBadge.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: CodeLogColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 14),
             ...Difficulty.values.map((difficulty) {
               final count = stats.byDifficulty[difficulty] ?? 0;
