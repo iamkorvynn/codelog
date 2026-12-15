@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/streak_summary.dart';
 import '../theme/codelog_colors.dart';
@@ -25,8 +26,8 @@ class StreakSummaryCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                const Icon(
-                  Icons.local_fire_department_rounded,
+                Icon(
+                  PhosphorIconsFill.fire,
                   size: 18,
                   color: CodeLogColors.streakFlame,
                 ),

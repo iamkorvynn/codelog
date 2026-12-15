@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/app_settings.dart';
 import '../services/codelog_controller.dart';
@@ -150,8 +151,8 @@ class SettingsScreen extends StatelessWidget {
                                           )
                                       : null,
                                   tooltip: 'Decrease daily goal',
-                                  icon: const Icon(
-                                    Icons.remove_rounded,
+                                  icon: Icon(
+                                    PhosphorIconsBold.minus,
                                     size: 16,
                                   ),
                                   visualDensity: VisualDensity.compact,
@@ -194,7 +195,7 @@ class SettingsScreen extends StatelessWidget {
                                           )
                                       : null,
                                   tooltip: 'Increase daily goal',
-                                  icon: const Icon(Icons.add_rounded, size: 16),
+                                  icon: Icon(PhosphorIconsBold.plus, size: 16),
                                   visualDensity: VisualDensity.compact,
                                   constraints: const BoxConstraints(
                                     minWidth: 32,
@@ -296,8 +297,8 @@ class SettingsScreen extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
-                                const Icon(
-                                  Icons.lock_outline_rounded,
+                                Icon(
+                                  PhosphorIconsRegular.lock,
                                   size: 13,
                                   color: CodeLogColors.textSecondary,
                                 ),
@@ -335,8 +336,8 @@ class SettingsScreen extends StatelessWidget {
                     'Remove all ${controller.allProblems.length} logged problems and custom topics',
                     style: CodeLogTextStyles.mutedCaption,
                   ),
-                  trailing: const Icon(
-                    Icons.delete_forever_rounded,
+                  trailing: Icon(
+                    PhosphorIconsRegular.trash,
                     color: CodeLogColors.danger,
                   ),
                   onTap: () => _confirmClearAllData(context),

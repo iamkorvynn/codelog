@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../theme/codelog_colors.dart';
 import '../theme/codelog_text_styles.dart';
@@ -24,8 +25,8 @@ class LanguageChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          const Icon(
-            Icons.code_rounded,
+          Icon(
+            PhosphorIconsRegular.code,
             size: 13,
             color: CodeLogColors.textSecondary,
           ),

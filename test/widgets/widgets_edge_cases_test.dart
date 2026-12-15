@@ -3,6 +3,7 @@ import 'package:codelog/theme/codelog_theme.dart';
 import 'package:codelog/widgets/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 void main() {
   group('Badge and chip edge cases', () {
@@ -55,7 +56,7 @@ void main() {
       );
 
       expect(find.text('1 problem left today'), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.tune_rounded));
+      await tester.tap(find.byIcon(PhosphorIconsRegular.slidersHorizontal));
       await tester.pump();
       expect(settingsTapped, isTrue);
     });

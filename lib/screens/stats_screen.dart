@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/difficulty.dart';
 import '../models/stats_summary.dart';
@@ -38,8 +39,8 @@ class _StatsScreenState extends State<StatsScreen> {
       builder: (context, _) {
         final stats = widget.controller.statsSummary;
         if (stats.totalSolved == 0) {
-          return const EmptyStateView(
-            icon: Icons.bar_chart_rounded,
+          return EmptyStateView(
+            icon: PhosphorIconsRegular.chartBar,
             title: 'No stats yet',
             message:
                 'Solve and log problems to view difficulty, topic, platform, and daily trend stats.',
@@ -230,7 +231,7 @@ class _TotalsSummaryRow extends StatelessWidget {
           child: StatKpiCard(
             label: 'Streak',
             value: '${currentStreak}d',
-            icon: Icons.local_fire_department_rounded,
+            icon: PhosphorIconsFill.fire,
             accentColor: CodeLogColors.streakFlame,
           ),
         ),
@@ -256,7 +257,7 @@ class _KpiGrid extends StatelessWidget {
                 value: DurationFormatter.formatAverageMinutes(
                   stats.averageMinutesPerProblem,
                 ),
-                icon: Icons.timer_outlined,
+                icon: PhosphorIconsRegular.timer,
                 subtitle: stats.timedProblemCount > 0
                     ? '${LabelFormatter.countNoun(stats.timedProblemCount, 'timed')} entry'
                     : 'No timed entries',
@@ -267,7 +268,7 @@ class _KpiGrid extends StatelessWidget {
               child: StatKpiCard(
                 label: 'Top Language',
                 value: stats.mostUsedLanguage ?? '—',
-                icon: Icons.code_rounded,
+                icon: PhosphorIconsRegular.code,
                 subtitle: 'Avg ${stats.averageProblemsPerDay30d.toStringAsFixed(2)}/day (30d)',
               ),
             ),
@@ -301,8 +302,8 @@ class _BestDayCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Row(
           children: <Widget>[
-            const Icon(
-              Icons.emoji_events_outlined,
+            Icon(
+              PhosphorIconsRegular.trophy,
               size: 20,
               color: CodeLogColors.accent,
             ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/difficulty.dart';
 import '../models/problem_filter.dart';
@@ -244,8 +245,8 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                           onChanged: widget.controller.setSearchQuery,
                           decoration: InputDecoration(
                             hintText: 'Search problems...',
-                            prefixIcon: const Icon(
-                              Icons.search_rounded,
+                            prefixIcon: Icon(
+                              PhosphorIconsRegular.magnifyingGlass,
                               size: 20,
                             ),
                             suffixIcon: filter.searchQuery.isNotEmpty
@@ -254,8 +255,8 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                                       _searchController.clear();
                                       widget.controller.setSearchQuery('');
                                     },
-                                    icon: const Icon(
-                                      Icons.close_rounded,
+                                    icon: Icon(
+                                      PhosphorIconsRegular.x,
                                       size: 18,
                                     ),
                                   )
@@ -274,7 +275,10 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                           ),
                           onPressed: _openFilterSheet,
                           tooltip: 'Filter problems',
-                          icon: const Icon(Icons.tune_rounded, size: 20),
+                          icon: Icon(
+                            PhosphorIconsRegular.slidersHorizontal,
+                            size: 20,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 4),
@@ -282,7 +286,7 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                         key: const ValueKey<String>('sort_menu_button'),
                         tooltip: 'Sort problems',
                         initialValue: filter.sortBy,
-                        icon: const Icon(Icons.sort_rounded),
+                        icon: Icon(PhosphorIconsRegular.sortAscending),
                         onSelected: widget.controller.setSortBy,
                         itemBuilder: (context) => ProblemSortBy.values
                             .map(
@@ -292,8 +296,8 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
                                   children: <Widget>[
                                     Icon(
                                       filter.sortBy == option
-                                          ? Icons.check_rounded
-                                          : Icons.circle_outlined,
+                                          ? PhosphorIconsBold.check
+                                          : PhosphorIconsRegular.circle,
                                       size: 16,
                                       color: filter.sortBy == option
                                           ? CodeLogColors.accent
@@ -406,8 +410,8 @@ class _ProblemsScreenState extends State<ProblemsScreen> {
               child: problems.isEmpty
                   ? EmptyStateView(
                       icon: hasAnyProblems
-                          ? Icons.filter_alt_off_rounded
-                          : Icons.terminal_rounded,
+                          ? PhosphorIconsRegular.funnelX
+                          : PhosphorIconsRegular.terminalWindow,
                       title: hasAnyProblems
                           ? 'No matching problems'
                           : 'No problems logged yet',
@@ -503,8 +507,8 @@ class _QuickFilterPill extends StatelessWidget {
             ),
             const SizedBox(width: 2),
             Icon(
-              Icons.expand_more_rounded,
-              size: 16,
+              PhosphorIconsRegular.caretDown,
+              size: 15,
               color: active ? CodeLogColors.accent : CodeLogColors.textMuted,
             ),
           ],

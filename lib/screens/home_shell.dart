@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/problem_filter.dart';
 import '../services/codelog_controller.dart';
@@ -91,8 +92,8 @@ class _HomeShellState extends State<HomeShell> {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: CodeLogColors.border),
                   ),
-                  child: const Icon(
-                    Icons.terminal_rounded,
+                  child: Icon(
+                    PhosphorIconsRegular.terminalWindow,
                     size: 18,
                     color: CodeLogColors.accent,
                   ),
@@ -125,7 +126,7 @@ class _HomeShellState extends State<HomeShell> {
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       Icon(
-                        Icons.local_fire_department_rounded,
+                        PhosphorIconsFill.fire,
                         size: 15,
                         color: streakDays > 0
                             ? CodeLogColors.streakFlame
@@ -156,7 +157,7 @@ class _HomeShellState extends State<HomeShell> {
                   key: const ValueKey<String>('log_problem_fab'),
                   onPressed: _openAddProblem,
                   tooltip: 'Log Problem',
-                  child: const Icon(Icons.add_rounded, size: 26),
+                  child: Icon(PhosphorIconsBold.plus, size: 24),
                 )
               : null,
           bottomNavigationBar: Container(
@@ -168,30 +169,30 @@ class _HomeShellState extends State<HomeShell> {
             child: NavigationBar(
               selectedIndex: _selectedIndex,
               onDestinationSelected: _goToTab,
-              destinations: const <NavigationDestination>[
+              destinations: <NavigationDestination>[
                 NavigationDestination(
-                  icon: Icon(Icons.dashboard_outlined),
-                  selectedIcon: Icon(Icons.dashboard_rounded),
+                  icon: Icon(PhosphorIconsRegular.squaresFour),
+                  selectedIcon: Icon(PhosphorIconsFill.squaresFour),
                   label: 'Dashboard',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.code_rounded),
-                  selectedIcon: Icon(Icons.code_rounded),
+                  icon: Icon(PhosphorIconsRegular.code),
+                  selectedIcon: Icon(PhosphorIconsBold.code),
                   label: 'Problems',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.category_outlined),
-                  selectedIcon: Icon(Icons.category_rounded),
+                  icon: Icon(PhosphorIconsRegular.shapes),
+                  selectedIcon: Icon(PhosphorIconsFill.shapes),
                   label: 'Topics',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.bar_chart_outlined),
-                  selectedIcon: Icon(Icons.bar_chart_rounded),
+                  icon: Icon(PhosphorIconsRegular.chartBar),
+                  selectedIcon: Icon(PhosphorIconsFill.chartBar),
                   label: 'Stats',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings_rounded),
+                  icon: Icon(PhosphorIconsRegular.gear),
+                  selectedIcon: Icon(PhosphorIconsFill.gear),
                   label: 'Settings',
                 ),
               ],

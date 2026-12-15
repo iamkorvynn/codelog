@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/topic_summary.dart';
 import '../theme/codelog_colors.dart';
@@ -174,8 +175,8 @@ class TopicCard extends StatelessWidget {
                     IconButton(
                       onPressed: onDelete,
                       tooltip: 'Delete custom topic ${summary.name}',
-                      icon: const Icon(
-                        Icons.delete_outline_rounded,
+                      icon: Icon(
+                        PhosphorIconsRegular.trash,
                         size: 18,
                         color: CodeLogColors.textSecondary,
                       ),
@@ -189,8 +190,8 @@ class TopicCard extends StatelessWidget {
                     IconButton(
                       onPressed: onPractice,
                       tooltip: 'Log problem in ${summary.name}',
-                      icon: const Icon(
-                        Icons.add_circle_outline_rounded,
+                      icon: Icon(
+                        PhosphorIconsRegular.plusCircle,
                         size: 18,
                         color: CodeLogColors.accent,
                       ),

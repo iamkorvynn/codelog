@@ -5,6 +5,7 @@ import 'package:codelog/services/services.dart';
 import 'package:codelog/theme/codelog_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -91,7 +92,7 @@ void main() {
       expect(find.text('Two Sum'), findsNothing);
 
       // Clear search via icon
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.tap(find.byIcon(PhosphorIconsRegular.x));
       await tester.pump();
       expect(find.text('Two Sum'), findsOneWidget);
 

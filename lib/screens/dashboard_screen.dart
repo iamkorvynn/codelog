@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/problem.dart';
 import '../services/codelog_controller.dart';
@@ -68,7 +69,7 @@ class DashboardScreen extends StatelessWidget {
                     child: StatKpiCard(
                       label: 'Total Solved',
                       value: '${stats.totalSolved}',
-                      icon: Icons.check_circle_outline_rounded,
+                      icon: PhosphorIconsRegular.checkCircle,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -78,7 +79,7 @@ class DashboardScreen extends StatelessWidget {
                       value: DurationFormatter.formatMinutes(
                         stats.totalMinutes,
                       ),
-                      icon: Icons.timer_outlined,
+                      icon: PhosphorIconsRegular.timer,
                     ),
                   ),
                 ],
@@ -96,8 +97,8 @@ class DashboardScreen extends StatelessWidget {
                         children: <Widget>[
                           Row(
                             children: <Widget>[
-                              const Icon(
-                                Icons.lightbulb_outline_rounded,
+                              Icon(
+                                PhosphorIconsRegular.lightbulb,
                                 size: 16,
                                 color: CodeLogColors.medium,
                               ),
@@ -163,9 +164,9 @@ class DashboardScreen extends StatelessWidget {
                                 context,
                                 initialTopic: weakest.first.name,
                               ),
-                              icon: const Icon(
-                                Icons.play_arrow_rounded,
-                                size: 18,
+                              icon: Icon(
+                                PhosphorIconsFill.play,
+                                size: 16,
                               ),
                               label: const Text('Practice 1 Problem'),
                               style: FilledButton.styleFrom(
@@ -197,7 +198,7 @@ class DashboardScreen extends StatelessWidget {
               if (recent.isEmpty)
                 Card(
                   child: EmptyStateView(
-                    icon: Icons.code_rounded,
+                    icon: PhosphorIconsRegular.code,
                     title: 'Ready when you are',
                     message:
                         'Log your first solved problem to track topics, streaks, and daily goals.',

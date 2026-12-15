@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/topic_summary.dart';
 import '../theme/codelog_colors.dart';
@@ -33,8 +34,8 @@ class WeakestTopicsCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                const Icon(
-                  Icons.lightbulb_outline_rounded,
+                Icon(
+                  PhosphorIconsRegular.lightbulb,
                   size: 18,
                   color: CodeLogColors.medium,
                 ),
@@ -65,7 +66,7 @@ class WeakestTopicsCard extends StatelessWidget {
                       ? null
                       : () => onSelectTopic!(topic),
                   avatar: Icon(
-                    Icons.bolt_rounded,
+                    PhosphorIconsFill.lightning,
                     size: 15,
                     color: topic.totalSolved == 0
                         ? CodeLogColors.medium

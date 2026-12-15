@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../theme/codelog_colors.dart';
 
@@ -62,7 +63,7 @@ class EmptyStateView extends StatelessWidget {
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: onAction,
-                icon: const Icon(Icons.add_rounded),
+                icon: Icon(PhosphorIconsBold.plus, size: 16),
                 label: Text(actionLabel!),
               ),
             ],

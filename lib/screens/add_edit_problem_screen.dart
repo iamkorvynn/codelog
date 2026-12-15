@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../constants/languages.dart';
 import '../constants/platforms.dart';
@@ -427,10 +428,10 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
                     onTap: _pickDate,
                     borderRadius: BorderRadius.circular(8),
                     child: InputDecorator(
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Date Solved',
                         suffixIcon: Icon(
-                          Icons.calendar_today_rounded,
+                          PhosphorIconsRegular.calendarBlank,
                           size: 17,
                         ),
                       ),
@@ -515,7 +516,7 @@ class _AddEditProblemScreenState extends State<AddEditProblemScreen> {
               FilledButton.icon(
                 key: const ValueKey<String>('save_problem_button'),
                 onPressed: _isSaving ? null : _save,
-                icon: const Icon(Icons.check_circle_outline_rounded),
+                icon: Icon(PhosphorIconsRegular.checkCircle, size: 19),
                 label: Text(
                   widget.isEditing ? 'Save Changes' : 'Save Problem',
                 ),

@@ -5,6 +5,7 @@ import 'package:codelog/services/services.dart';
 import 'package:codelog/theme/codelog_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -159,7 +160,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
-      await tester.tap(find.byIcon(Icons.edit_outlined));
+      await tester.tap(find.byIcon(PhosphorIconsRegular.pencilSimple));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
@@ -176,7 +177,7 @@ void main() {
 
       expect(find.text('Trapping Rain Water II'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+      await tester.tap(find.byIcon(PhosphorIconsRegular.trash));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(find.text('Delete'));

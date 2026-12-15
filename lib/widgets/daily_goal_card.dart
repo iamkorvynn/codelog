@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/daily_goal_progress.dart';
 import '../theme/codelog_colors.dart';
@@ -192,8 +193,8 @@ class DailyGoalCard extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          const Icon(
-                            Icons.local_fire_department_rounded,
+                          Icon(
+                            PhosphorIconsFill.fire,
                             size: 14,
                             color: CodeLogColors.streakFlame,
                           ),
@@ -212,8 +213,8 @@ class DailyGoalCard extends StatelessWidget {
                     IconButton(
                       onPressed: onTapSettings,
                       tooltip: 'Adjust daily goal',
-                      icon: const Icon(
-                        Icons.tune_rounded,
+                      icon: Icon(
+                        PhosphorIconsRegular.slidersHorizontal,
                         size: 18,
                         color: CodeLogColors.textSecondary,
                       ),

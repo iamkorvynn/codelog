@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../models/problem.dart';
 import '../services/codelog_controller.dart';
@@ -89,13 +90,13 @@ class ProblemDetailScreen extends StatelessWidget {
               IconButton(
                 onPressed: () => _openEdit(context, problem),
                 tooltip: 'Edit problem',
-                icon: const Icon(Icons.edit_outlined),
+                icon: Icon(PhosphorIconsRegular.pencilSimple),
               ),
               IconButton(
                 onPressed: () => _confirmDelete(context, problem),
                 tooltip: 'Delete problem',
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
+                icon: Icon(
+                  PhosphorIconsRegular.trash,
                   color: CodeLogColors.danger,
                 ),
               ),
@@ -145,12 +146,12 @@ class ProblemDetailScreen extends StatelessWidget {
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final timeCard = _MetricTileCard(
-                      icon: Icons.schedule_rounded,
+                      icon: PhosphorIconsRegular.clock,
                       label: 'Time Taken',
                       value: timeText,
                     );
                     final dateCard = _MetricTileCard(
-                      icon: Icons.calendar_today_rounded,
+                      icon: PhosphorIconsRegular.calendarBlank,
                       label: 'Date Solved',
                       value: dateText,
                     );
@@ -192,8 +193,8 @@ class ProblemDetailScreen extends StatelessWidget {
                         ),
                         child: Row(
                           children: <Widget>[
-                            const Icon(
-                              Icons.code_rounded,
+                            Icon(
+                              PhosphorIconsRegular.code,
                               size: 16,
                               color: CodeLogColors.textSecondary,
                             ),
@@ -217,8 +218,8 @@ class ProblemDetailScreen extends StatelessWidget {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: <Widget>[
-                                      const Icon(
-                                        Icons.content_copy_rounded,
+                                      Icon(
+                                        PhosphorIconsRegular.copy,
                                         size: 13,
                                         color: CodeLogColors.textSecondary,
                                       ),
